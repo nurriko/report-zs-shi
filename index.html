@@ -540,6 +540,13 @@
                             <option value="off">Rincian Size: Sembunyikan</option>
                             <option value="show">Rincian Size: Tampilkan</option>
                         </select>
+                        <select id="viewModeMovement" onchange="renderMovementApp()" title="Pilih tampilan STR per produk atau per nama mitra" class="pl-4 pr-8 py-2 border border-indigo-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-indigo-50 font-bold text-indigo-700 cursor-pointer">
+                            <option value="produk">Tampilan: Per Produk</option>
+                            <option value="mitra">Tampilan: Per Mitra</option>
+                        </select>
+                        <select id="filterMitraMovement" onchange="renderMovementApp()" class="hidden pl-4 pr-8 py-2 border border-amber-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-amber-400 shadow-sm bg-amber-50 font-bold text-amber-700 cursor-pointer max-w-[220px]">
+                            <option value="ALL">Semua Mitra</option>
+                        </select>
                         <input type="text" id="searchMovement" onkeyup="renderMovementApp()" placeholder="Cari Nama Baju..." class="pl-4 pr-10 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm">
                         <button onclick="exportSTRExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-2"><i class="fas fa-file-excel"></i> Download Excel STR</button>
                     </div>
@@ -553,6 +560,7 @@
                             <li><span class="font-bold text-emerald-600">🔥 Fast Selling:</span> Barang dengan Sell-Through Rate (STR) <strong>≥ 80%</strong> ATAU barang yang baru rilis <strong>30 hari atau kurang</strong> (Masa Toleransi).</li>
                             <li><span class="font-bold text-rose-600">❄️ Slow Selling:</span> Barang yang sudah rilis <strong>lebih dari 30 hari</strong> (1 bulan) TETAPI STR masih <strong>di bawah 80%</strong>.</li>
                             <li><span class="font-bold text-slate-700">👕 Per Nama Baju:</span> STR dihitung <strong>per nama baju</strong> (semua warna, size, dan stok Minor digabung jadi satu baris). Rincian per size hanya <em>keterangan tambahan</em>: pilih <strong>Rincian Size: Tampilkan</strong> pada filter di atas (berlaku juga untuk Download Excel STR).</li>
+                            <li><span class="font-bold text-amber-600">🤝 Per Mitra:</span> Pilih <strong>Tampilan: Per Mitra</strong> untuk melihat penjualan tiap <strong>Nama Mitra / City</strong> (Source <em>Mitra</em> &amp; <em>Reseller</em>). <strong>STR Mitra</strong> = terjual di mitra tsb &divide; total produksi baju (terjual + sisa gudang). Ikut terunduh di Download Excel STR (sheet <em>STR per Mitra</em> &amp; <em>Ringkasan Mitra</em>).</li>
                             <li><span class="font-bold text-indigo-600">📅 Milestone:</span> Kolom <strong>1 / 2 / 3 / 4 / 6 Bln</strong> menunjukkan total terjual <em>kumulatif</em> sejak tanggal launching (30 hari = 1 bulan) beserta STR-nya. Tampil "-" jika belum sampai umur tersebut.</li>
                         </ul>
                         <div class="bg-white/60 p-2.5 rounded-lg border border-blue-200/50 space-y-1">
@@ -564,7 +572,9 @@
 
                 <div id="movementKpis" class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6"></div>
 
-                <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden animate-enter delay-200">
+                <div id="mitraPanel" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden animate-enter"></div>
+
+                <div id="movementProductWrap" class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden animate-enter delay-200">
                     <div class="overflow-x-auto">
                         <table class="w-full text-left whitespace-nowrap min-w-[1250px]">
                             <thead class="bg-slate-50 text-slate-400 text-[10px] uppercase font-black border-b tracking-widest">
@@ -3141,6 +3151,7 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
             cache.set(ck, bestId); return bestId;
         }
 
+        const _mvIsMitra = (src) => ['MITRA', 'RESELLER'].includes(String(src || '').trim().toUpperCase());
         const _mvSizeOrder = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'ALL SIZE'];
         function _mvSize(v) {
             const s = String(v || '').trim(); if (!s || s === '-') return 'ALL SIZE';
@@ -3152,7 +3163,7 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
 
         function computeMovementStats() {
             const stats = {};
-            launchingData.forEach(l => { stats[l.id] = { terjual: 0, revenue: 0, sisaNormal: 0, sisaMinor: 0, sources: {}, variants: {}, detailedSales: [], daily: new Map(), noDateQty: 0, sizes: {} }; });
+            launchingData.forEach(l => { stats[l.id] = { terjual: 0, revenue: 0, sisaNormal: 0, sisaMinor: 0, sources: {}, variants: {}, detailedSales: [], daily: new Map(), noDateQty: 0, sizes: {}, partners: {} }; });
             const pl = _mvPrepareLaunches(), cache = new Map();
             const szOf = (st, size) => st.sizes[size] || (st.sizes[size] = { sold: 0, normal: 0, minor: 0 });
 
@@ -3164,6 +3175,7 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
                 if (!st.sources[size]) st.sources[size] = {};
                 st.sources[size][src] = (st.sources[size][src] || 0) + qty;
                 szOf(st, size).sold += qty;
+                if (_mvIsMitra(src)) { const nm = String(sale['Nama Customer'] || '').replace(/\s+/g, ' ').trim() || 'Tanpa Nama', k = nm.toUpperCase(); const pt = st.partners[k] || (st.partners[k] = { name: nm, src: String(src).trim().toUpperCase(), qty: 0, rev: 0 }); pt.qty += qty; pt.rev += parseFloat(sale.Revenue) || 0; }
                 const iso = _mvIso(sale.Tanggal);
                 if (iso) st.daily.set(iso, (st.daily.get(iso) || 0) + qty); else st.noDateQty += qty;
                 st.detailedSales.push({ "Tanggal": sale.Tanggal || "-", "Periode": sale.Periode || "-", "Nama Customer": sale['Nama Customer'] || "-", "Source": src, "Nama Baju (Sales)": sale['Nama Baju'] || "-", "Variant (Sales)": sale['Variant'] || "-", "Qty": qty, "Revenue (Rp)": sale.Revenue || 0 });
@@ -3182,12 +3194,13 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
 
         // Menggabungkan statistik beberapa baris launching (mis. produk utama + Minor) menjadi satu nama baju
         function _mvMergeStats(list) {
-            const m = { terjual: 0, revenue: 0, sisaNormal: 0, sisaMinor: 0, sources: {}, variants: {}, detailedSales: [], daily: new Map(), noDateQty: 0, sizes: {} };
+            const m = { terjual: 0, revenue: 0, sisaNormal: 0, sisaMinor: 0, sources: {}, variants: {}, detailedSales: [], daily: new Map(), noDateQty: 0, sizes: {}, partners: {} };
             list.forEach(s => {
                 m.terjual += s.terjual; m.revenue += s.revenue; m.sisaNormal += s.sisaNormal; m.sisaMinor += s.sisaMinor; m.noDateQty += s.noDateQty;
                 for (const sz in s.sources) { const t = m.sources[sz] = m.sources[sz] || {}; for (const src in s.sources[sz]) t[src] = (t[src] || 0) + s.sources[sz][src]; }
                 for (const v in s.variants) { const t = m.variants[v] = m.variants[v] || { normal: 0, minor: 0 }; t.normal += s.variants[v].normal; t.minor += s.variants[v].minor; }
                 for (const sz in s.sizes) { const t = m.sizes[sz] = m.sizes[sz] || { sold: 0, normal: 0, minor: 0 }; t.sold += s.sizes[sz].sold; t.normal += s.sizes[sz].normal; t.minor += s.sizes[sz].minor; }
+                for (const k in s.partners) { const t = m.partners[k] = m.partners[k] || { name: s.partners[k].name, src: s.partners[k].src, qty: 0, rev: 0 }; t.qty += s.partners[k].qty; t.rev += s.partners[k].rev; }
                 m.detailedSales = m.detailedSales.concat(s.detailedSales);
                 s.daily.forEach((q, d) => m.daily.set(d, (m.daily.get(d) || 0) + q));
             });
@@ -3240,6 +3253,8 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
                 }).filter(z => z.prod > 0);
                 const foto = (docs.find(d => d.foto && !/placeholder/i.test(d.foto)) || main).foto;
                 const row = { id: main.id, docIds: docs.map(d => d.id), brand: main.brand || '-', koleksi: main.koleksi || '-', periode: main.periode || 'Reguler', tahun: main.tahun_periode || '', nama: _lcBase(main.nama), sku: docs.map(d => d.sku).find(Boolean) || '', skuMinor: docs.map(d => d.sku_minor).find(Boolean) || '', kategori: docs.map(d => d.kategori).find(Boolean) || '', variant: vars.join(', '), size: '', foto, launchIso, age, terjual: s.terjual, revenue: s.revenue, sisaNormal: s.sisaNormal, sisaMinor: s.sisaMinor, sisaTotal, produksi, strPct, ms, velocity, estHabis, status, sizeRows, stats: s };
+                row.partners = Object.keys(s.partners).map(k => s.partners[k]).filter(q => q.qty > 0).map(q => ({ key: String(q.name).toUpperCase(), name: q.name, src: q.src, qty: q.qty, rev: q.rev, share: s.terjual > 0 ? q.qty / s.terjual : 0, strP: produksi > 0 ? q.qty / produksi : 0 })).sort((a, b) => b.qty - a.qty);
+                row.mitraQty = row.partners.reduce((a, q) => a + q.qty, 0);
                 row.rekom = mvRecommend(row);
                 return row;
             });
@@ -3327,7 +3342,85 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
         function showBreakdownById(id) { const r = mvRowsById[id]; if (r) showBreakdown(r.nama, encodeURIComponent(JSON.stringify(r.stats.sources))); }
         function showStockById(id) { const r = mvRowsById[id]; if (r) showStockDetail(String(r.nama).replace(/'/g, "\\'"), r.sisaNormal, r.sisaMinor, encodeURIComponent(JSON.stringify(r.stats.variants))); }
 
+        // ---------- TAMPILAN PER MITRA ----------
+        function _mvMitraAgg(rows) {
+            const m = new Map();
+            rows.forEach(r => (r.partners || []).forEach(p => {
+                let a = m.get(p.key); if (!a) { a = { key: p.key, name: p.name, srcs: new Set(), qty: 0, rev: 0, prodSum: 0, prods: [] }; m.set(p.key, a); }
+                a.srcs.add(p.src); a.qty += p.qty; a.rev += p.rev; a.prodSum += r.produksi; a.prods.push({ r, p });
+            }));
+            const out = [...m.values()];
+            out.forEach(a => { a.prods.sort((x, y) => y.p.qty - x.p.qty); a.strM = a.prodSum > 0 ? a.qty / a.prodSum : 0; a.type = [...a.srcs].join(' / '); });
+            return out.sort((a, b) => b.qty - a.qty || a.name.localeCompare(b.name));
+        }
+        function mvPopulateMitra(allRows) {
+            const sel = document.getElementById('filterMitraMovement'); if (!sel) return;
+            const agg = _mvMitraAgg(allRows).sort((a, b) => a.name.localeCompare(b.name)), cur = sel.value;
+            sel.innerHTML = '<option value="ALL">Semua Mitra</option>' + agg.map(a => `<option value="${_invEsc(a.key)}">${_invEsc(a.name)}</option>`).join('');
+            sel.value = agg.some(a => a.key === cur) ? cur : 'ALL';
+        }
+        function mvPickMitra(enc) { const sel = document.getElementById('filterMitraMovement'); if (!sel) return; sel.value = decodeURIComponent(enc); renderMovementApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        function renderMitraView(rows) {
+            const panel = document.getElementById('mitraPanel'), kpi = document.getElementById('movementKpis'); if (!panel) return;
+            const sel = (document.getElementById('filterMitraMovement') || {}).value || 'ALL';
+            const agg = _mvMitraAgg(rows), list = sel === 'ALL' ? agg : agg.filter(a => a.key === sel);
+            const qty = list.reduce((a, m) => a + m.qty, 0), rev = list.reduce((a, m) => a + m.rev, 0);
+            const prodSet = new Set(), prodMap = new Map(); list.forEach(m => m.prods.forEach(x => prodMap.set(x.r.id, x.r))); prodMap.forEach(r => prodSet.add(r.id));
+            const prodSum = [...prodMap.values()].reduce((a, r) => a + r.produksi, 0), totalSold = [...prodMap.values()].reduce((a, r) => a + r.terjual, 0);
+            const card = (label, val, sub, cls) => `<div class="rounded-2xl border ${cls} p-4 bg-white shadow-sm"><p class="text-[10px] font-extrabold uppercase tracking-wider opacity-70 mb-1">${label}</p><p class="text-2xl font-black truncate" title="${_invEsc(String(val).replace(/<[^>]+>/g, ''))}">${val}</p><p class="text-[10px] font-bold opacity-70 mt-1">${sub}</p></div>`;
+            kpi.innerHTML =
+                card('Jumlah Mitra', list.length.toLocaleString('id-ID'), sel === 'ALL' ? 'yang punya penjualan' : 'mitra terpilih', 'border-amber-100 text-amber-700') +
+                card('Produk Terjual', prodSet.size.toLocaleString('id-ID'), 'nama baju via mitra', 'border-slate-200 text-slate-700') +
+                card('Terjual via Mitra', qty.toLocaleString('id-ID') + ' <span class="text-xs font-bold">pcs</span>', 'Mitra + Reseller', 'border-emerald-100 text-emerald-700') +
+                card('Revenue Mitra', formatRupiah(rev), 'total nilai penjualan', 'border-purple-100 text-purple-700') +
+                card('STR Mitra', (prodSum > 0 ? (qty / prodSum * 100).toFixed(1) : '0.0') + '%', 'terjual mitra / total produksi', 'border-indigo-100 text-indigo-700') +
+                card('Porsi dari Total Jual', (totalSold > 0 ? (qty / totalSold * 100).toFixed(1) : '0.0') + '%', 'dari semua channel', 'border-sky-100 text-sky-700');
+            const head = (cols) => `<thead class="bg-slate-50 text-slate-400 text-[10px] uppercase font-black border-b tracking-widest"><tr>${cols.map(c => `<th class="p-4 ${c[1]}">${c[0]}</th>`).join('')}</tr></thead>`;
+            if (!list.length) { panel.innerHTML = '<div class="p-10 text-center text-slate-400 font-medium italic">Belum ada penjualan Mitra / Reseller yang cocok dengan filter...</div>'; return; }
+            if (sel === 'ALL') {
+                const body = list.map((m, i) => {
+                    const top = m.prods[0];
+                    return `<tr class="hover:bg-slate-50 transition-colors"><td class="p-4 text-center font-black text-slate-400">${i + 1}</td>
+                        <td class="p-4"><div class="font-bold text-slate-700 text-xs">${_invEsc(m.name)}</div><div class="text-[9px] text-amber-600 font-extrabold uppercase mt-0.5">${_invEsc(m.type)}</div></td>
+                        <td class="p-4 text-right font-bold text-slate-600">${m.prods.length.toLocaleString('id-ID')}</td>
+                        <td class="p-4 text-right font-black text-emerald-600">${m.qty.toLocaleString('id-ID')} <span class="text-[9px] font-normal text-emerald-400">pcs</span></td>
+                        <td class="p-4 text-right font-bold text-purple-600">${formatRupiah(m.rev)}</td>
+                        <td class="p-4 text-center font-bold text-slate-500">${qty > 0 ? (m.qty / qty * 100).toFixed(1) : '0.0'}%</td>
+                        <td class="p-4 text-center"><div class="flex flex-col items-center gap-1"><span class="font-black text-sm" style="color:${_mvStrColor(m.strM * 100)}">${(m.strM * 100).toFixed(1)}%</span><div class="w-full bg-slate-100 rounded-full h-1.5 max-w-[80px]"><div class="h-1.5 rounded-full" style="width:${Math.min(m.strM * 100, 100)}%;background:${_mvStrColor(m.strM * 100)}"></div></div></div></td>
+                        <td class="p-4 text-xs text-slate-600 whitespace-normal max-w-[220px]"><span class="font-bold">${_invEsc(top.r.nama)}</span> <span class="text-slate-400">(${top.p.qty.toLocaleString('id-ID')} pcs)</span></td>
+                        <td class="p-4 text-center"><button onclick="mvPickMitra('${encodeURIComponent(m.key).replace(/'/g, '%27')}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg border border-amber-200 transition-colors shadow-sm"><i class="fas fa-eye mr-1"></i>Lihat Produk</button></td></tr>`;
+                }).join('');
+                panel.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left whitespace-nowrap min-w-[1000px]">${head([['Rank', 'text-center'], ['Nama Mitra / City', ''], ['Jml Produk', 'text-right'], ['Terjual', 'text-right bg-emerald-50/50 text-emerald-600'], ['Revenue', 'text-right bg-purple-50/50 text-purple-600'], ['% Porsi Mitra', 'text-center'], ['STR Mitra', 'text-center bg-indigo-50/50 text-indigo-600'], ['Produk Terlaris', ''], ['Aksi', 'text-center']])}<tbody class="text-xs divide-y divide-slate-100">${body}</tbody></table></div>`;
+            } else {
+                const m = list[0];
+                const body = m.prods.map((x, i) => {
+                    const r = x.r, p = x.p, foto = r.foto ? `<img src="${r.foto}" class="w-10 h-10 object-cover rounded-lg shadow-sm border border-slate-200">` : '';
+                    return `<tr class="hover:bg-slate-50 transition-colors"><td class="p-4 text-center font-black text-slate-400">${i + 1}</td>
+                        <td class="p-4"><div class="flex items-center gap-3">${foto}<div><div class="font-bold text-slate-700 text-xs">${_invEsc(r.nama)}</div><div class="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">${_invEsc(r.brand)} - ${_invEsc(r.koleksi)} · ${_invEsc(r.periode)}</div></div></div></td>
+                        <td class="p-4 text-right font-black text-emerald-600">${p.qty.toLocaleString('id-ID')} <span class="text-[9px] font-normal text-emerald-400">pcs</span></td>
+                        <td class="p-4 text-right font-bold text-purple-600">${formatRupiah(p.rev)}</td>
+                        <td class="p-4 text-center font-bold text-slate-500">${(p.share * 100).toFixed(1)}%</td>
+                        <td class="p-4 text-center"><div class="flex flex-col items-center gap-1"><span class="font-black text-sm" style="color:${_mvStrColor(p.strP * 100)}">${(p.strP * 100).toFixed(1)}%</span><div class="w-full bg-slate-100 rounded-full h-1.5 max-w-[80px]"><div class="h-1.5 rounded-full" style="width:${Math.min(p.strP * 100, 100)}%;background:${_mvStrColor(p.strP * 100)}"></div></div></div></td>
+                        <td class="p-4 text-right text-slate-600 font-bold">${r.terjual.toLocaleString('id-ID')}</td>
+                        <td class="p-4 text-right text-amber-600 font-bold">${r.sisaTotal.toLocaleString('id-ID')}</td>
+                        <td class="p-4 text-center font-black" style="color:${_mvStrColor(r.strPct)}">${r.strPct.toFixed(1)}%</td>
+                        <td class="p-4 text-center">${mvStatusBadge(r.status)}</td></tr>`;
+                }).join('');
+                panel.innerHTML = `<div class="px-5 py-4 bg-amber-50/60 border-b border-amber-100 flex items-center justify-between gap-3 flex-wrap"><div><div class="text-[10px] font-extrabold text-amber-600 uppercase tracking-wider">${_invEsc(m.type)}</div><div class="text-base font-black text-slate-800">${_invEsc(m.name)}</div></div><button onclick="mvPickMitra('ALL')" class="bg-white hover:bg-slate-50 text-slate-600 text-[10px] font-bold px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm"><i class="fas fa-arrow-left mr-1"></i>Semua Mitra</button></div>
+                    <div class="overflow-x-auto"><table class="w-full text-left whitespace-nowrap min-w-[1000px]">${head([['No', 'text-center'], ['Produk', ''], ['Terjual Mitra', 'text-right bg-emerald-50/50 text-emerald-600'], ['Revenue Mitra', 'text-right bg-purple-50/50 text-purple-600'], ['% Porsi Mitra', 'text-center'], ['STR Mitra', 'text-center bg-indigo-50/50 text-indigo-600'], ['Total Terjual Baju', 'text-right'], ['Sisa Gudang', 'text-right'], ['STR Baju', 'text-center'], ['Status', 'text-center']])}<tbody class="text-xs divide-y divide-slate-100">${body}</tbody></table></div>`;
+            }
+        }
+
         function renderMovementApp() {
+            const view = (document.getElementById('viewModeMovement') || {}).value === 'mitra';
+            const show = (id, on) => { const e = document.getElementById(id); if (e) e.classList.toggle('hidden', !on); };
+            show('filterMitraMovement', view); show('mitraPanel', view); show('movementProductWrap', !view); show('sizeModeMovement', !view);
+            if (view && launchingData.length) { const all = mvBuildRows(); mvPopulateMitra(all); mvRowsShown = mvApplyFilters(all); renderMitraView(mvRowsShown); return; }
+            if (view) { mvRowsShown = []; const p = document.getElementById('mitraPanel'); if (p) p.innerHTML = '<div class="p-10 text-center text-slate-400 font-medium italic">Belum ada data di jadwal launching...</div>'; renderMvKpis([]); return; }
+            mvPopulateMitra(launchingData.length ? mvBuildRows() : []);
+            _mvRenderProducts();
+        }
+        function _mvRenderProducts() {
             const tbody = document.getElementById('movementTableBody'); if (!tbody) return;
             if (launchingData.length === 0) {
                 mvRowsShown = []; renderMvKpis([]);
@@ -3436,7 +3529,7 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
         function _mvFilterInfo() {
             const g = (id) => { const e = document.getElementById(id); return e && e.value !== 'ALL' ? e.options[e.selectedIndex].text : 'Semua'; };
             const s = (document.getElementById('searchMovement') || {}).value || '';
-            return [`Filter  |  Brand: ${g('filterBrandMovement')}   |   Koleksi: ${g('filterKoleksiMovement')}   |   Periode: ${g('filterPeriodeMovement')}   |   Status: ${g('filterStatusMovement')}${s ? '   |   Cari: ' + s : ''}`,
+            return [`Filter  |  Brand: ${g('filterBrandMovement')}   |   Koleksi: ${g('filterKoleksiMovement')}   |   Periode: ${g('filterPeriodeMovement')}   |   Status: ${g('filterStatusMovement')}${(document.getElementById('viewModeMovement') || {}).value === 'mitra' ? '   |   Mitra: ' + g('filterMitraMovement') : ''}${s ? '   |   Cari: ' + s : ''}`,
                 'STR = Terjual / (Terjual + Sisa Gudang).  Milestone = terjual kumulatif sejak tanggal launching (30 hari = 1 bulan).  Sisa gudang diambil dari data Inventory terakhir.',
                 `Dibuat: ${new Date().toLocaleString('id-ID')}`];
         }
@@ -3474,6 +3567,8 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
                         { h: 'Est. Habis (Hari)', w: 12, t: 'int', v: o => o.estHabis === null ? '-' : o.estHabis },
                         { h: 'Revenue (Rp)', w: 18, t: 'rp', v: o => o.revenue, tot: rs => _xlSum(rs, o => o.revenue) },
                         { h: 'Channel Terbanyak', w: 22, t: 'center', v: o => { const c = _mvChannels(o)[0]; return c ? `${c.src} (${(c.qty / o.terjual * 100).toFixed(0)}%)` : '-'; } },
+                        { h: 'Jumlah Mitra', w: 12, t: 'int', v: o => o.partners.length },
+                        { h: 'Mitra Terbanyak', w: 30, t: 'text', v: o => o.partners.length ? `${o.partners[0].name} (${o.partners[0].qty} pcs)` : '-' },
                         { h: 'Status', w: 14, t: 'center', v: o => _mvStatusMap[o.status][0], fill: _mvStatFill, bold: true },
                         ...(withSize ? [{ h: 'Rincian Size (Keterangan)', w: 60, t: 'text', v: sizeTxt }] : []),
                         { h: 'Rekomendasi', w: 46, t: 'text', v: o => o.rekom }
@@ -3524,6 +3619,48 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
                     ], rows: chList
                 });
 
+                // Sheet STR per Mitra (per nama mitra x nama baju) + ringkasan per mitra
+                const selMitra = (document.getElementById('viewModeMovement') || {}).value === 'mitra' ? ((document.getElementById('filterMitraMovement') || {}).value || 'ALL') : 'ALL';
+                const mAgg = _mvMitraAgg(rows), mList = selMitra === 'ALL' ? mAgg : mAgg.filter(m => m.key === selMitra), mRows = [];
+                mList.forEach(m => m.prods.forEach((x, i) => mRows.push({ m, o: x.r, p: x.p, rank: i + 1 })));
+                const mTotQty = _xlSum(mList, m => m.qty);
+                _mvAddSheet(wb, {
+                    name: 'STR per Mitra', title: 'STR per Nama Mitra (per Nama Baju)', freezeCols: 6, totalRow: true,
+                    info: ['Satu baris = satu mitra untuk satu baju (Source Mitra & Reseller, berdasarkan kolom Nama Customer). Gunakan filter kolom \"Nama Mitra\" untuk melihat satu mitra saja.',
+                        'STR Mitra = terjual di mitra tsb / total produksi baju (terjual + sisa gudang). % Porsi Mitra = terjual di mitra / total terjual baju (semua channel).', `Dibuat: ${new Date().toLocaleString('id-ID')}`],
+                    columns: [
+                        { h: 'No', w: 6, t: 'rank', v: (x, i) => i + 1, tot: () => '' },
+                        { h: 'Nama Mitra / City', w: 32, t: 'text', v: x => x.m.name, bold: true },
+                        { h: 'Tipe', w: 11, t: 'center', v: x => x.p.src },
+                        { h: 'Brand', w: 9, t: 'center', v: x => x.o.brand }, { h: 'Koleksi', w: 22, t: 'text', v: x => x.o.koleksi },
+                        { h: 'Nama Produk', w: 30, t: 'text', v: x => x.o.nama, bold: true },
+                        { h: 'Terjual Mitra (pcs)', w: 14, t: 'int', v: x => x.p.qty, tot: rs => _xlSum(rs, x => x.p.qty) },
+                        { h: 'Revenue Mitra (Rp)', w: 18, t: 'rp', v: x => x.p.rev, tot: rs => _xlSum(rs, x => x.p.rev) },
+                        { h: '% Porsi Mitra\n(dari terjual baju)', w: 16, t: 'pct', v: x => x.p.share, hfill: 'FF6D28D9' },
+                        { h: 'STR Mitra', w: 11, t: 'pct', v: x => x.p.strP, fill: _mvStrFill, bold: true, hfill: 'FF047857' },
+                        { h: 'Rank Produk\n(di mitra ini)', w: 13, t: 'center', v: x => x.rank, fill: v => v === 1 ? 'FFD1FAE5' : null },
+                        { h: 'Total Terjual Baju', w: 14, t: 'int', v: x => x.o.terjual },
+                        { h: 'Total Sisa Baju', w: 13, t: 'int', v: x => x.o.sisaTotal },
+                        { h: 'STR Baju', w: 10, t: 'pct', v: x => x.o.produksi > 0 ? x.o.strPct / 100 : '-', fill: _mvStrFill },
+                        { h: 'Status Baju', w: 14, t: 'center', v: x => _mvStatusMap[x.o.status][0], fill: _mvStatFill }
+                    ], rows: mRows
+                });
+                _mvAddSheet(wb, {
+                    name: 'Ringkasan Mitra', title: 'Ringkasan STR per Nama Mitra', freezeCols: 2, totalRow: true,
+                    info: ['STR Mitra = total terjual mitra / total produksi seluruh baju yang dijual ke mitra tsb. Urut dari penjualan terbanyak.', ...(selMitra === 'ALL' ? [] : ['Hanya menampilkan mitra yang dipilih pada filter.']), `Dibuat: ${new Date().toLocaleString('id-ID')}`],
+                    columns: [
+                        { h: 'Rank', w: 7, t: 'rank', v: (m, i) => i + 1, tot: () => '' },
+                        { h: 'Nama Mitra / City', w: 32, t: 'text', v: m => m.name, bold: true },
+                        { h: 'Tipe', w: 14, t: 'center', v: m => m.type },
+                        { h: 'Jumlah Produk', w: 13, t: 'int', v: m => m.prods.length, tot: rs => _xlSum(rs, m => m.prods.length) },
+                        { h: 'Terjual (pcs)', w: 13, t: 'int', v: m => m.qty, tot: rs => _xlSum(rs, m => m.qty) },
+                        { h: 'Revenue (Rp)', w: 18, t: 'rp', v: m => m.rev, tot: rs => _xlSum(rs, m => m.rev) },
+                        { h: '% Porsi Mitra', w: 13, t: 'pct', v: m => mTotQty > 0 ? m.qty / mTotQty : 0, hfill: 'FF6D28D9' },
+                        { h: 'STR Mitra', w: 11, t: 'pct', v: m => m.strM, fill: _mvStrFill, bold: true, hfill: 'FF047857' },
+                        { h: 'Produk Terlaris', w: 40, t: 'text', v: m => m.prods.length ? `${m.prods[0].r.nama} (${m.prods[0].p.qty} pcs)` : '-' }
+                    ], rows: mList
+                });
+
                 const g = {};
                 rows.forEach(o => { const k = o.brand + '||' + o.koleksi; (g[k] = g[k] || { brand: o.brand, koleksi: o.koleksi, items: [] }).items.push(o); });
                 const kol = Object.values(g).map(x => {
@@ -3565,6 +3702,7 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
                         ['Slow Selling', 'Umur produk > 30 hari DAN STR < 80%.'],
                         ['Warna STR', 'Hijau: >= 80%   |   Kuning: 50% - 79,9%   |   Merah: < 50%.'],
                         ['STR per Channel', 'Sheet "STR per Channel": satu baris = satu baju di satu channel (Tiktok/Shopee/Web, dst). Filter kolom Channel untuk melihat penyerapan terbanyak; Rank 1 = channel penyerap terbesar baju tsb. Kolom "Channel Terbanyak" di sheet utama merangkum hal yang sama.'],
+                        ['STR per Mitra', 'Sheet \"STR per Mitra\" & \"Ringkasan Mitra\": penjualan Source Mitra/Reseller dikelompokkan per Nama Customer. STR Mitra = terjual mitra / total produksi baju (terjual + sisa gudang). Stok gudang tidak tercatat per mitra, jadi STR Mitra menunjukkan kontribusi mitra terhadap penyerapan produksi, bukan sisa stok di mitra.'],
                         ['Per Nama Baju', 'Satu baris STR = satu nama baju. Semua warna, size, dan stok Minor dengan nama yang sama digabung. Tgl launching diambil dari baris produk utama.'],
                         ['Rincian Size', 'Keterangan tambahan (opsional, pilih "Rincian Size: Tampilkan" sebelum download). STR size = terjual size tsb / (terjual + sisa size tsb).'],
                         ['Catatan data', 'Penjualan sebelum tanggal launching tetap dihitung pada milestone (hari <= N). Pencocokan sales/inventory ke produk launching berdasarkan nama, varian, dan koleksi.']
