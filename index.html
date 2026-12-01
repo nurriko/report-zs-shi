@@ -450,6 +450,10 @@
                         <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Size</label><input type="text" id="l-size" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500" placeholder="S, M, L, XL"></div>
                     </div>
                     
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">SKU (Opsional)</label><input type="text" id="l-sku" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Contoh: SSBAB060126"></div>
+                        <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kategori (Opsional)</label><input type="text" id="l-kategori" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Contoh: SHI/TOPS"></div>
+                    </div>
                     <div class="mt-4 flex flex-col md:flex-row items-center gap-4">
                         <div class="flex-1"><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Upload Foto Produk (Opsional)</label><input type="file" id="l-foto" accept="image/*" class="w-full text-xs font-bold text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"></div>
                         <button onclick="submitBajuLaunching()" class="w-full md:w-auto bg-indigo-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-indigo-700 transition-all shadow-lg active:scale-95"><i class="fas fa-save mr-2"></i> Simpan Data Produk</button>
@@ -460,6 +464,11 @@
                     <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex flex-col md:flex-row justify-between items-center gap-4">
                         <h2 class="text-sm font-extrabold text-slate-600 uppercase tracking-widest flex items-center gap-2"><i class="fas fa-list text-indigo-500"></i> Daftar Monitoring Launching</h2>
                         <div class="flex gap-2">
+                            <div id="launching-admin-tools" class="hidden flex items-center gap-2 pr-2 mr-1 border-r border-slate-200">
+                                <span id="lcSelCount" class="text-[11px] font-bold text-slate-400">0 dipilih</span>
+                                <button id="lcDelSelBtn" onclick="lcDeleteSelected()" disabled class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-3 py-2 rounded-xl text-xs font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"><i class="fas fa-trash-alt"></i> Hapus Terpilih</button>
+                                <button onclick="lcDeleteAll()" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"><i class="fas fa-exclamation-triangle"></i> Hapus Semua</button>
+                            </div>
                             <input type="text" id="searchLaunching" onkeyup="renderBajuLaunching()" placeholder="Cari Baju / Koleksi..." class="pl-4 pr-10 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm">
                         </div>
                     </div>
@@ -474,6 +483,7 @@
                         <table class="w-full text-left whitespace-nowrap min-w-[1000px]">
                             <thead class="bg-slate-50 text-slate-400 text-[10px] uppercase font-black border-b tracking-widest">
                                 <tr>
+                                    <th id="lcSelTh" class="hidden p-4 text-center w-10"><input type="checkbox" id="lcSelAll" onchange="lcToggleAll(this.checked)" title="Pilih semua yang tampil" class="w-4 h-4 accent-rose-500 cursor-pointer"></th>
                                     <th class="p-4 text-center w-24">Foto</th>
                                     <th class="p-4">Brand</th>
                                     <th class="p-4">Nama Produk / Koleksi</th>
@@ -490,26 +500,48 @@
                 </div>
             </div>
 
-            <div id="app-movement" class="hidden p-4 md:p-10 w-full max-w-7xl mx-auto">
-                <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4 bg-white/80 backdrop-blur-sm p-6 rounded-3xl border border-slate-200 shadow-sm animate-enter">
+            <div id="app-movement" class="hidden p-4 md:p-10 w-full max-w-[1400px] mx-auto">
+                <div class="flex flex-col xl:flex-row justify-between items-center mb-8 gap-4 bg-white/80 backdrop-blur-sm p-6 rounded-3xl border border-slate-200 shadow-sm animate-enter">
                     <div class="flex items-center gap-3">
                         <div class="bg-indigo-600 text-white p-2.5 rounded-xl shadow-lg shadow-indigo-500/30"><i class="fas fa-route text-xl"></i></div>
                         <div>
-                            <h1 class="text-xl font-bold text-slate-800 tracking-tight">Pergerakan <span class="text-indigo-600">Barang</span></h1>
-                            <p class="text-xs text-slate-500 font-medium">Analisis Performa Produk sejak Launching (Fast/Slow Selling)</p>
+                            <h1 class="text-xl font-bold text-slate-800 tracking-tight">Pergerakan <span class="text-indigo-600">Barang</span> & STR</h1>
+                            <p class="text-xs text-slate-500 font-medium">Sell-Through Rate sejak Launching (Fast/Slow Selling + Milestone 1, 2, 3 Bulan dst)</p>
                         </div>
                     </div>
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2 justify-center xl:justify-end">
                         <select id="filterBrandMovement" onchange="renderMovementApp()" class="pl-4 pr-8 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-white font-bold text-slate-600 cursor-pointer">
                             <option value="ALL">Semua Brand</option>
                         </select>
-                        <select id="filterKoleksiMovement" onchange="renderMovementApp()" class="pl-4 pr-8 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-white font-bold text-slate-600 cursor-pointer max-w-[150px]">
+                        <select id="filterKoleksiMovement" onchange="renderMovementApp()" class="pl-4 pr-8 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-white font-bold text-slate-600 cursor-pointer max-w-[170px]">
                             <option value="ALL">Semua Koleksi</option>
                         </select>
                         <select id="filterPeriodeMovement" onchange="renderMovementApp()" class="pl-4 pr-8 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-white font-bold text-slate-600 cursor-pointer">
                             <option value="ALL">Semua Periode</option>
                         </select>
+                        <select id="filterStatusMovement" onchange="renderMovementApp()" class="pl-4 pr-8 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-white font-bold text-slate-600 cursor-pointer">
+                            <option value="ALL">Semua Status</option>
+                            <option value="FAST">Fast Selling</option>
+                            <option value="SLOW">Slow Selling</option>
+                            <option value="UPCOMING">Belum Rilis</option>
+                            <option value="NODATE">Tgl Launching Kosong</option>
+                            <option value="NODATA">No Data</option>
+                        </select>
+                        <select id="sortMovement" onchange="renderMovementApp()" class="pl-4 pr-8 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-white font-bold text-slate-600 cursor-pointer">
+                            <option value="default">Urutan: Terbaru Input</option>
+                            <option value="str_desc">STR Tertinggi</option>
+                            <option value="str_asc">STR Terendah</option>
+                            <option value="sold_desc">Terjual Terbanyak</option>
+                            <option value="vel_desc">Kecepatan Tertinggi</option>
+                            <option value="age_desc">Launching Terlama</option>
+                            <option value="launch_desc">Launching Terbaru</option>
+                        </select>
+                        <select id="sizeModeMovement" onchange="renderMovementApp()" title="Rincian size hanya keterangan tambahan. STR utama dihitung per nama baju." class="pl-4 pr-8 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-white font-bold text-slate-600 cursor-pointer">
+                            <option value="off">Rincian Size: Sembunyikan</option>
+                            <option value="show">Rincian Size: Tampilkan</option>
+                        </select>
                         <input type="text" id="searchMovement" onkeyup="renderMovementApp()" placeholder="Cari Nama Baju..." class="pl-4 pr-10 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm">
+                        <button onclick="exportSTRExcel()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md transition-all active:scale-95 flex items-center gap-2"><i class="fas fa-file-excel"></i> Download Excel STR</button>
                     </div>
                 </div>
 
@@ -518,18 +550,23 @@
                     <div class="text-xs text-blue-800 leading-relaxed">
                         <strong class="block mb-2 text-sm">💡 Info Indikator Performa:</strong>
                         <ul class="list-disc pl-4 space-y-1.5 mb-3">
-                            <li><span class="font-bold text-emerald-600">🔥 Fast Selling:</span> Barang dengan Sell-Through Rate (STR) <strong>≥ 80%</strong> ATAU barang yang baru rilis <strong>di bawah 30 hari</strong> (Masa Toleransi).</li>
-                            <li><span class="font-bold text-rose-600">❄️ Slow Selling:</span> Barang yang sudah rilis <strong>lebih dari 30 hari</strong> (1 bulan) TETAPI Sell-Through Rate (STR) masih <strong>di bawah 80%</strong>.</li>
+                            <li><span class="font-bold text-emerald-600">🔥 Fast Selling:</span> Barang dengan Sell-Through Rate (STR) <strong>≥ 80%</strong> ATAU barang yang baru rilis <strong>30 hari atau kurang</strong> (Masa Toleransi).</li>
+                            <li><span class="font-bold text-rose-600">❄️ Slow Selling:</span> Barang yang sudah rilis <strong>lebih dari 30 hari</strong> (1 bulan) TETAPI STR masih <strong>di bawah 80%</strong>.</li>
+                            <li><span class="font-bold text-slate-700">👕 Per Nama Baju:</span> STR dihitung <strong>per nama baju</strong> (semua warna, size, dan stok Minor digabung jadi satu baris). Rincian per size hanya <em>keterangan tambahan</em>: pilih <strong>Rincian Size: Tampilkan</strong> pada filter di atas (berlaku juga untuk Download Excel STR).</li>
+                            <li><span class="font-bold text-indigo-600">📅 Milestone:</span> Kolom <strong>1 / 2 / 3 / 4 / 6 Bln</strong> menunjukkan total terjual <em>kumulatif</em> sejak tanggal launching (30 hari = 1 bulan) beserta STR-nya. Tampil "-" jika belum sampai umur tersebut.</li>
                         </ul>
-                        <div class="bg-white/60 p-2.5 rounded-lg border border-blue-200/50">
-                            <strong>Rumus STR:</strong> ( Total Terjual / ( Total Terjual + Sisa Stok Gudang ) ) &times; 100%
+                        <div class="bg-white/60 p-2.5 rounded-lg border border-blue-200/50 space-y-1">
+                            <div><strong>Rumus STR:</strong> ( Total Terjual / ( Total Terjual + Sisa Stok Gudang ) ) &times; 100%</div>
+                            <div><strong>STR Milestone:</strong> Terjual kumulatif s/d hari ke-N &divide; ( Total Terjual + Sisa Stok Gudang ) &times; 100%. Klik <b>Timeline</b> pada tiap produk untuk melihat grafik & rinciannya.</div>
                         </div>
                     </div>
                 </div>
 
+                <div id="movementKpis" class="grid grid-cols-2 lg:grid-cols-6 gap-4 mb-6"></div>
+
                 <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden animate-enter delay-200">
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left whitespace-nowrap min-w-[800px]">
+                        <table class="w-full text-left whitespace-nowrap min-w-[1250px]">
                             <thead class="bg-slate-50 text-slate-400 text-[10px] uppercase font-black border-b tracking-widest">
                                 <tr>
                                     <th class="p-4 text-center">Produk Launching</th>
@@ -537,7 +574,9 @@
                                     <th class="p-4 text-right bg-emerald-50/50 text-emerald-600">Terjual (Sales)</th>
                                     <th class="p-4 text-right bg-amber-50/50 text-amber-600">Sisa (Gudang)</th>
                                     <th class="p-4 text-center bg-indigo-50/50 text-indigo-600">Sell-Through Rate</th>
-                                    <th class="p-4 text-center">Status Performa</th>
+                                    <th class="p-4 text-center bg-purple-50/50 text-purple-600">Terjual Sejak Launching (Kumulatif)</th>
+                                    <th class="p-4 text-center">Kecepatan</th>
+                                    <th class="p-4 text-center">Status & Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="movementTableBody" class="text-xs divide-y divide-slate-100"></tbody>
@@ -735,6 +774,35 @@
         </div>
     </div>
 
+    <div id="strTimelineModal" class="hidden fixed inset-0 z-[1000] bg-slate-900/60 backdrop-blur-sm flex justify-center items-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[92vh] flex flex-col modal-animate">
+            <div class="p-5 md:p-6 border-b border-slate-100 flex justify-between items-start bg-slate-50 rounded-t-3xl gap-4">
+                <div>
+                    <h2 id="strTlTitle" class="text-lg md:text-xl font-black text-slate-800 tracking-tight">Timeline Penjualan</h2>
+                    <p id="strTlSub" class="text-xs text-slate-500 font-bold mt-1"></p>
+                </div>
+                <button onclick="document.getElementById('strTimelineModal').classList.add('hidden')" class="p-2 bg-white rounded-full hover:bg-rose-50 text-slate-400 hover:text-rose-500 transition-colors shadow-sm shrink-0"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-5 md:p-6 overflow-y-auto flex-1 space-y-6">
+                <div id="strTlCards" class="grid grid-cols-2 md:grid-cols-5 gap-3"></div>
+                <div>
+                    <h3 class="font-bold text-slate-400 text-[10px] uppercase tracking-[0.3em] mb-3 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-purple-500"></span> Milestone Penjualan Sejak Launching</h3>
+                    <div class="overflow-x-auto rounded-xl border border-slate-200">
+                        <table class="w-full text-left text-xs whitespace-nowrap">
+                            <thead class="bg-slate-50 text-slate-400 font-extrabold uppercase text-[10px] tracking-widest"><tr><th class="px-4 py-3">Milestone</th><th class="px-4 py-3 text-center">Tanggal</th><th class="px-4 py-3 text-right">Terjual Kumulatif</th><th class="px-4 py-3 text-right">Tambahan Periode Ini</th><th class="px-4 py-3 text-center">STR Kumulatif</th></tr></thead>
+                            <tbody id="strTlTable" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-400 text-[10px] uppercase tracking-[0.3em] mb-3 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Grafik Kumulatif Mingguan</h3>
+                    <div id="strTlChartBox" style="height: 280px;"><canvas id="strTlChart"></canvas></div>
+                    <p id="strTlChartEmpty" class="hidden text-center text-slate-400 italic text-xs py-10">Grafik membutuhkan tanggal launching dan data penjualan.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div id="zoomModal" class="hidden fixed inset-0 z-[1100] bg-slate-900/90 flex justify-center items-center p-4 cursor-zoom-out" onclick="this.classList.add('hidden')">
         <img id="zoomImageSrc" class="max-w-full max-h-[90vh] rounded-2xl shadow-2xl transform transition-transform scale-95 duration-300">
     </div>
@@ -756,6 +824,11 @@
                 <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Koleksi</label><input type="text" id="edit-l-koleksi" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500"></div>
                 <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Variant</label><input type="text" id="edit-l-variant" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500"></div>
                 <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Size</label><input type="text" id="edit-l-size" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500"></div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">SKU</label><input type="text" id="edit-l-sku" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500"></div>
+                <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">SKU Minor</label><input type="text" id="edit-l-skuminor" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500"></div>
+                <div><label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Kategori</label><input type="text" id="edit-l-kategori" class="w-full bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs font-bold outline-none focus:ring-2 focus:ring-indigo-500"></div>
             </div>
             <button onclick="saveEditLaunching()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-xl shadow-lg transition-all active:scale-95"><i class="fas fa-save mr-2"></i>Simpan Perubahan</button>
         </div>
@@ -2541,6 +2614,9 @@
             
             document.getElementById('launching-sales-input').classList.toggle('hidden', !isSales);
             document.getElementById('launching-import-tools').classList.toggle('hidden', !isSales);
+            const _isSuper = currentUser.role === 'admin';
+            document.getElementById('launching-admin-tools').classList.toggle('hidden', !_isSuper);
+            document.getElementById('lcSelTh').classList.toggle('hidden', !_isSuper);
             
             db.collection('launching_clothes').orderBy('created_at', 'desc').onSnapshot(snapshot => {
                 launchingData = [];
@@ -2551,113 +2627,250 @@
             });
         }
 
-        // FUNGSI IMPORT EXCEL LAUNCHING KHUSUS SALES
+        // FUNGSI IMPORT EXCEL LAUNCHING (V10)
+        // Mendukung format Excel: sku | name | category | launching_at | collection
+        // + kolom tambahan: Brand, Periode, Tahun Periode, Variant, Size, Jam Launching, Source/Platform, Estimasi Kirim.
+        // Baris "Minor" (nama mengandung kata Minor) otomatis digabung ke produk utamanya (disimpan sebagai SKU Minor).
+        const LC_ALIASES = {
+            sku: ['sku', 'kodesku', 'kode', 'code'],
+            nama: ['namabaju', 'namaproduk', 'name', 'nama', 'product', 'produk', 'productname'],
+            kategori: ['kategori', 'category', 'kategoriproduk'],
+            koleksi: ['koleksi', 'collection'],
+            brand: ['brand', 'merk'],
+            periode: ['periode', 'period'],
+            tahun: ['tahunperiode', 'tahun', 'year'],
+            variant: ['variant', 'varian', 'warna', 'color'],
+            size: ['size', 'ukuran'],
+            tgl: ['tgllaunching', 'tanggallaunching', 'launchingat', 'launchingdate', 'launching', 'tglrilis', 'tanggalrilis', 'releasedate'],
+            jam: ['jamlaunching', 'jam', 'launchingtime', 'waktulaunching'],
+            source: ['source', 'platform', 'sourceplatform', 'sourcelaunching'],
+            kirim: ['estimasikirim', 'tglkirim', 'tanggalkirim', 'kirim']
+        };
+        const _lcKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const _lcIsMinor = (n) => /\bminor\b/i.test(String(n || ''));
+        const _lcBase = (n) => String(n || '').replace(/\bminor\b/ig, ' ').replace(/\s+/g, ' ').trim();
+
+        function _lcReadRow(row) {
+            const out = {}, idx = {};
+            Object.keys(row).forEach(k => { idx[_lcKey(k)] = k; });
+            for (const f in LC_ALIASES) {
+                for (const a of LC_ALIASES[f]) {
+                    if (idx[a] !== undefined && row[idx[a]] !== null && row[idx[a]] !== undefined && String(row[idx[a]]).trim() !== '') { out[f] = row[idx[a]]; break; }
+                }
+            }
+            return out;
+        }
+        function _lcTime(v) {
+            if (v === undefined || v === null || v === '') return '';
+            if (typeof v === 'number') { if (v >= 0 && v < 1) { const mins = Math.round(v * 1440); return String(Math.floor(mins / 60) % 24).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0'); } return ''; }
+            const m = String(v).trim().match(/^(\d{1,2})[:.](\d{2})/);
+            return m ? m[1].padStart(2, '0') + ':' + m[2] : '';
+        }
+        function _lcSources(v) {
+            const s = String(v || '').toLowerCase(), out = [];
+            if (s.includes('tiktok')) out.push('Tiktok'); if (s.includes('shopee')) out.push('Shopee'); if (s.includes('web')) out.push('Web');
+            return out;
+        }
+
+        // Menyusun daftar operasi database dari baris Excel (dipisah dari proses simpan agar mudah dicek)
+        function _lcBuildImportPlan(excelData, existing, username, timeNow) {
+            const docs = new Map(existing.map(d => [d.id, Object.assign({}, d)])), patches = new Map(), newIds = new Set();
+            const stat = { added: 0, updated: 0, unchanged: 0, minorLinked: 0, skipped: 0, dateSet: 0, dateBad: 0, noDate: 0 };
+            const txt = (v) => String(v).trim();
+            const recs = [];
+            excelData.forEach((row, i) => { const r = _lcReadRow(row); if (r.nama && txt(r.nama)) recs.push({ i, r }); else stat.skipped++; });
+            // baris utama diproses lebih dulu, baru baris Minor
+            const ordered = recs.filter(x => !_lcIsMinor(x.r.nama)).concat(recs.filter(x => _lcIsMinor(x.r.nama)));
+
+            const findDoc = (brand, base, variant, koleksi, sku) => {
+                if (sku) { const sl = sku.toLowerCase(); for (const d of docs.values()) if (d.sku && String(d.sku).toLowerCase() === sl) return d; }
+                const bk = _mvClean(base), vk = variant.toLowerCase();
+                for (const d of docs.values()) {
+                    if (String(d.brand || '').toUpperCase() !== brand || _mvClean(_lcBase(d.nama)) !== bk) continue;
+                    if (variant && String(d.variant || '-').toLowerCase().trim() !== vk) continue;
+                    if (koleksi && d.koleksi && d.koleksi !== '-' && _mvClean(d.koleksi) !== _mvClean(koleksi)) continue;
+                    return d;
+                }
+                return null;
+            };
+
+            for (const { i, r } of ordered) {
+                const rawName = txt(r.nama), minor = _lcIsMinor(rawName), base = _lcBase(rawName);
+                const bm = base.match(/\b(SHI|ZS)$/i);
+                const brand = r.brand ? txt(r.brand).toUpperCase() : (bm ? bm[1].toUpperCase() : 'ZS');
+                const sku = r.sku ? txt(r.sku) : '';
+                const variantGiven = r.variant ? txt(r.variant) : '', koleksiGiven = r.koleksi ? txt(r.koleksi) : '';
+                const hasTgl = r.tgl !== undefined, iso = hasTgl ? parseAnyDate(r.tgl) : null;
+                if (hasTgl && !iso) stat.dateBad++;
+                if (!hasTgl && !minor) stat.noDate++;
+                const time = _lcTime(r.jam), srcs = r.source ? _lcSources(r.source) : [], kirim = r.kirim ? parseAnyDate(r.kirim) : null;
+
+                let d = findDoc(brand, base, variantGiven, koleksiGiven, minor ? '' : sku), isNew = false;
+                if (!d) {
+                    isNew = true;
+                    d = {
+                        id: 'LC-' + timeNow + '-' + i, brand,
+                        periode: r.periode ? txt(r.periode) : 'Regular',
+                        tahun_periode: r.tahun ? txt(r.tahun) : (iso ? iso.slice(0, 4) : String(new Date().getFullYear())),
+                        nama: minor ? base : rawName, koleksi: koleksiGiven || '-', variant: variantGiven || '-', size: r.size ? txt(r.size) : 'ALL SIZE',
+                        sku: minor ? '' : sku, sku_minor: minor ? sku : '', kategori: r.kategori ? txt(r.kategori) : '',
+                        kirim: '', marketing_desc: '', marketing_foto_cek: false,
+                        launching_date: '', launching_time: '', launching_sources: [],
+                        foto: 'https://via.placeholder.com/150?text=No+Photo', by: username, created_at: timeNow + i
+                    };
+                    docs.set(d.id, d); newIds.add(d.id);
+                }
+
+                const upd = {};
+                if (!isNew) {
+                    if (r.periode) upd.periode = txt(r.periode);
+                    if (r.tahun) upd.tahun_periode = txt(r.tahun);
+                    if (koleksiGiven) upd.koleksi = koleksiGiven;
+                    if (r.size) upd.size = txt(r.size);
+                    if (r.kategori && (!minor || !d.kategori)) upd.kategori = txt(r.kategori);
+                    if (sku) { if (minor) upd.sku_minor = sku; else upd.sku = sku; }
+                }
+                // tanggal launching (baris Minor hanya dipakai jika produk utamanya belum punya tanggal)
+                if (iso && (!minor || !d.launching_date) && d.launching_date !== iso) {
+                    if (d.launching_date) upd.launching_history = (d.launching_history || []).concat([{ old_date: `${d.launching_date} ${d.launching_time || ''}`.trim(), new_date: iso, by: username, at: timeNow }]);
+                    upd.launching_date = iso; upd.launching_by = username; upd.launching_updated_at = timeNow; stat.dateSet++;
+                }
+                if (time && (iso || d.launching_date) && (!minor || !d.launching_time) && d.launching_time !== time) upd.launching_time = time;
+                if (srcs.length && (!minor || !(d.launching_sources || []).length)) upd.launching_sources = srcs;
+                if (kirim && d.kirim !== kirim) {
+                    if (d.kirim) upd.kirim_history = (d.kirim_history || []).concat([{ old_date: d.kirim, new_date: kirim, by: username, at: timeNow }]);
+                    upd.kirim = kirim; upd.kirim_by = username; upd.kirim_updated_at = timeNow;
+                }
+
+                Object.keys(upd).forEach(k => { if (JSON.stringify(upd[k]) === JSON.stringify(d[k])) delete upd[k]; }); // abaikan nilai yang sama
+                const changed = Object.keys(upd).length > 0, fresh = newIds.has(d.id); // fresh = dokumen baru dari file ini (cukup 'set', tanpa 'update')
+                if (changed) {
+                    if (!fresh) { upd.updated_by = username; upd.updated_at = timeNow + i; }
+                    Object.assign(d, upd);
+                    if (!fresh) patches.set(d.id, Object.assign(patches.get(d.id) || {}, upd));
+                }
+                if (isNew) stat.added++;
+                else if (minor) stat.minorLinked++;
+                else if (changed) stat.updated++;
+                else stat.unchanged++;
+            }
+
+            const ops = [];
+            newIds.forEach(id => ops.push({ t: 'set', id, data: docs.get(id) }));
+            patches.forEach((data, id) => ops.push({ t: 'update', id, data }));
+            return { ops, stat };
+        }
+
         function downloadTemplateLaunching() {
-            const templateData = [{
-                "Brand": "ZS",
-                "Periode": "Regular",
-                "Tahun Periode": "2026",
-                "Nama Baju": "Dress Ayana",
-                "Koleksi": "Raya Collection",
-                "Variant": "Maroon",
-                "Size": "S"
-            }];
-            const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(templateData);
+            const templateData = [
+                { "SKU": "SSBAB060126", "Nama Baju": "Adzkiya Blouse Sentimental Bloom SHI", "Kategori": "SHI/TOPS", "Koleksi": "Sentimental Bloom", "Brand": "SHI", "Periode": "Regular", "Tahun Periode": 2026, "Variant": "", "Size": "", "Tgl Launching": "08/07/2026", "Jam Launching": "19:00", "Source / Platform": "Tiktok, Shopee", "Estimasi Kirim": "" },
+                { "SKU": "SSBABM060126", "Nama Baju": "Adzkiya Blouse Minor Sentimental Bloom SHI", "Kategori": "SHI/TOPS", "Koleksi": "Sentimental Bloom", "Brand": "SHI", "Periode": "Regular", "Tahun Periode": 2026, "Variant": "", "Size": "", "Tgl Launching": "", "Jam Launching": "", "Source / Platform": "", "Estimasi Kirim": "" }
+            ];
+            const guide = [
+                ["Kolom", "Wajib?", "Keterangan"],
+                ["SKU", "Tidak", "Kode produk. Dipakai untuk mencocokkan data lama saat import ulang."],
+                ["Nama Baju", "YA", "Nama produk. Baris yang namanya mengandung kata 'Minor' otomatis digabung ke produk utamanya (jadi SKU Minor, tidak jadi baris terpisah)."],
+                ["Kategori", "Tidak", "Contoh: SHI/TOPS, SHI/DRESS."],
+                ["Koleksi", "Tidak", "Nama koleksi."],
+                ["Brand", "Tidak", "ZS atau SHI. Jika kosong, dibaca dari akhir nama baju (… SHI / … ZS), jika tidak ada dianggap ZS."],
+                ["Periode / Tahun Periode", "Tidak", "Regular / Ramadhan / Lebaran dan tahunnya."],
+                ["Variant / Size", "Tidak", "Boleh dikosongkan. STR dihitung per nama baju, size hanya keterangan tambahan yang diambil dari data sales & inventory."],
+                ["Tgl Launching", "Tidak", "Format dd/mm/yyyy (08/07/2026), yyyy-mm-dd, atau sel tanggal Excel."],
+                ["Jam Launching", "Tidak", "Format jj:mm, contoh 19:00."],
+                ["Source / Platform", "Tidak", "Tiktok, Shopee, Web (boleh lebih dari satu, pisahkan dengan koma)."],
+                ["Estimasi Kirim", "Tidak", "Tanggal estimasi kirim dari Gudang."],
+                ["", "", ""],
+                ["Catatan", "", "Header Excel versi lama juga terbaca: sku, name, category, launching_at, collection."]
+            ];
+            const wb = XLSX.utils.book_new(), ws = XLSX.utils.json_to_sheet(templateData), wg = XLSX.utils.aoa_to_sheet(guide);
+            ws['!cols'] = [18, 44, 14, 20, 8, 10, 13, 12, 8, 14, 13, 18, 14].map(w => ({ wch: w }));
+            wg['!cols'] = [24, 9, 110].map(w => ({ wch: w }));
             XLSX.utils.book_append_sheet(wb, ws, "Template Launching");
+            XLSX.utils.book_append_sheet(wb, wg, "Petunjuk");
             XLSX.writeFile(wb, "Template_Import_Launching.xlsx");
         }
 
         function handleLaunchingExcelUpload(input) {
-        const file = input.files[0]; if(!file) return;
-        const loader = document.getElementById('globalLoading'); 
-        document.getElementById('loadingText').innerText = "Mengimport Jadwal Launching..."; 
-        loader.classList.remove('hidden');
-        
-        setTimeout(() => {
-            const reader = new FileReader();
-            reader.onload = async function(e) {
-                try {
-                    const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, {type: 'array'});
-                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const excelData = XLSX.utils.sheet_to_json(firstSheet);
-                    
-                    if(excelData.length === 0) { alert("Data kosong!"); return; }
-                    
-                    let addedCount = 0;
-                    let updatedCount = 0;
-                    const batch = db.batch();
-                    const timeNow = Date.now();
-                    
-                    for (let i = 0; i < excelData.length; i++) {
-                        const row = excelData[i];
-                        if (!row['Nama Baju'] || !row['Variant']) continue;
-                        
-                        const rBrand = String(row['Brand'] || 'ZS').trim();
-                        const rNama = String(row['Nama Baju']).trim();
-                        const rVariant = String(row['Variant']).trim();
-                        
-                        const existingItem = launchingData.find(item => 
-                            String(item.nama).toLowerCase() === rNama.toLowerCase() &&
-                            String(item.variant).toLowerCase() === rVariant.toLowerCase() &&
-                            String(item.brand).toLowerCase() === rBrand.toLowerCase()
-                        );
-                        
-                        if (existingItem) {
-                            const docRef = db.collection('launching_clothes').doc(existingItem.id);
-                            batch.update(docRef, {
-                                periode: String(row['Periode'] || existingItem.periode).trim(),
-                                tahun_periode: String(row['Tahun Periode'] || existingItem.tahun_periode).trim(),
-                                koleksi: String(row['Koleksi'] || existingItem.koleksi).trim(),
-                                size: String(row['Size'] || existingItem.size).trim(),
-                                updated_by: currentUser.username,
-                                updated_at: timeNow + i
-                            });
-                            updatedCount++;
-                        } else {
-                            const id = "LC-" + timeNow + "-" + i;
-                            const docRef = db.collection('launching_clothes').doc(id);
-                            batch.set(docRef, {
-                                id: id,
-                                brand: rBrand,
-                                periode: String(row['Periode'] || 'Regular').trim(),
-                                tahun_periode: String(row['Tahun Periode'] || new Date().getFullYear()).trim(),
-                                nama: rNama,
-                                koleksi: String(row['Koleksi'] || '-').trim(),
-                                variant: rVariant,
-                                size: String(row['Size'] || 'ALL SIZE').trim(),
-                                kirim: '',
-                                marketing_desc: '',
-                                marketing_foto_cek: false,
-                                launching_date: '',
-                                launching_time: '',
-                                launching_sources: [],
-                                foto: 'https://via.placeholder.com/150?text=No+Photo',
-                                by: currentUser.username,
-                                created_at: timeNow + i
-                            });
-                            addedCount++;
-                        }
-                    }
-                    
-                    if (addedCount > 0 || updatedCount > 0) {
-                        await batch.commit();
-                        alert(`Import Berhasil!\n\n- ${addedCount} Baju Baru Ditambahkan\n- ${updatedCount} Baju Lama Diperbarui`);
-                    } else {
-                        alert("Tidak ada data yang valid untuk diimport. Pastikan format sesuai template.");
-                    }
-                } catch(err) {
-                    alert("Gagal membaca file: " + err.message);
-                } finally {
-                    input.value = '';
-                    loader.classList.add('hidden');
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }, 100);
-    }
+            const file = input.files[0]; if (!file) return;
+            const loader = document.getElementById('globalLoading');
+            document.getElementById('loadingText').innerText = "Mengimport Jadwal Launching...";
+            loader.classList.remove('hidden');
 
-        
+            setTimeout(() => {
+                const reader = new FileReader();
+                reader.onload = async function (e) {
+                    try {
+                        const workbook = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                        let excelData = [];
+                        for (const sn of workbook.SheetNames) {
+                            const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sn], { defval: '' });
+                            if (rows.length && rows.some(r => _lcReadRow(r).nama)) { excelData = rows; break; }
+                        }
+                        if (excelData.length === 0) { alert("Data kosong, atau kolom nama produk (Nama Baju / name) tidak ditemukan!"); return; }
+
+                        const { ops, stat } = _lcBuildImportPlan(excelData, launchingData, currentUser.username, Date.now());
+                        if (ops.length === 0) { alert(`Tidak ada perubahan data.\n\n- ${stat.unchanged} baris sudah sama dengan data di sistem\n- ${stat.skipped} baris dilewati (tanpa nama)`); return; }
+
+                        for (let s = 0; s < ops.length; s += 400) {
+                            const batch = db.batch();
+                            ops.slice(s, s + 400).forEach(o => { const ref = db.collection('launching_clothes').doc(o.id); if (o.t === 'set') batch.set(ref, o.data); else batch.update(ref, o.data); });
+                            await batch.commit();
+                        }
+                        alert(`Import Berhasil!\n\n- ${stat.added} Baju Baru Ditambahkan\n- ${stat.updated} Baju Lama Diperbarui\n- ${stat.minorLinked} Baris Minor digabung ke produk utama\n- ${stat.dateSet} Tanggal Launching terisi/berubah` + (stat.dateBad ? `\n\n⚠️ ${stat.dateBad} tanggal tidak terbaca (cek format tanggal)` : '') + (stat.noDate ? `\n⚠️ ${stat.noDate} baris tanpa tanggal launching` : '') + (stat.skipped ? `\n- ${stat.skipped} baris dilewati (tanpa nama)` : ''));
+                    } catch (err) {
+                        alert("Gagal membaca file: " + err.message);
+                    } finally {
+                        input.value = '';
+                        loader.classList.add('hidden');
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            }, 100);
+        }
+
+        // ===== HAPUS JADWAL LAUNCHING (Superadmin): pilih satu-satu atau sekaligus =====
+        let lcSelected = new Set(), lcVisibleIds = [];
+        function lcUpdateSelUi() {
+            const n = lcSelected.size, c = document.getElementById('lcSelCount'), b = document.getElementById('lcDelSelBtn'), a = document.getElementById('lcSelAll');
+            if (c) c.innerText = n + ' dipilih'; if (b) b.disabled = n === 0;
+            if (a) { const vis = lcVisibleIds.length, inSel = lcVisibleIds.filter(id => lcSelected.has(id)).length; a.checked = vis > 0 && inSel === vis; a.indeterminate = inSel > 0 && inSel < vis; }
+        }
+        function lcToggleOne(id, on) { if (on) lcSelected.add(id); else lcSelected.delete(id); lcUpdateSelUi(); }
+        function lcToggleAll(on) {
+            lcVisibleIds.forEach(id => { if (on) lcSelected.add(id); else lcSelected.delete(id); });
+            document.querySelectorAll('.lc-row-chk').forEach(el => { el.checked = on; });
+            lcUpdateSelUi();
+        }
+        async function lcDeleteIds(ids) {
+            const loader = document.getElementById('globalLoading'); document.getElementById('loadingText').innerText = `Menghapus ${ids.length} baju dari jadwal...`; loader.classList.remove('hidden');
+            try {
+                for (let i = 0; i < ids.length; i += 400) {
+                    const batch = db.batch();
+                    ids.slice(i, i + 400).forEach(id => batch.delete(db.collection('launching_clothes').doc(id)));
+                    await batch.commit();
+                }
+                ids.forEach(id => lcSelected.delete(id));
+                lcUpdateSelUi();
+                alert(`${ids.length} baju berhasil dihapus dari jadwal launching.`);
+            } catch (err) { alert('Gagal menghapus: ' + err.message); }
+            finally { loader.classList.add('hidden'); }
+        }
+        function lcDeleteSelected() {
+            if (!currentUser || currentUser.role !== 'admin') return alert('Hanya Superadmin yang dapat menghapus data.');
+            const ids = [...lcSelected].filter(id => launchingData.some(c => c.id === id));
+            if (!ids.length) return alert('Belum ada baju yang dipilih.');
+            const names = ids.slice(0, 5).map(id => '- ' + (launchingData.find(c => c.id === id) || {}).nama).join('\n') + (ids.length > 5 ? `\n- ...dan ${ids.length - 5} lainnya` : '');
+            if (confirm(`Hapus ${ids.length} baju terpilih dari jadwal launching?\n\n${names}\n\nTindakan ini tidak bisa dibatalkan.`)) lcDeleteIds(ids);
+        }
+        function lcDeleteAll() {
+            if (!currentUser || currentUser.role !== 'admin') return alert('Hanya Superadmin yang dapat menghapus data.');
+            if (!launchingData.length) return alert('Jadwal launching sudah kosong.');
+            const t = prompt(`PERINGATAN: semua ${launchingData.length} baju di jadwal launching akan dihapus permanen (tanpa terkecuali, termasuk yang tidak tampil karena filter pencarian).\n\nKetik HAPUS untuk melanjutkan:`);
+            if (t === null) return;
+            if (t.trim() !== 'HAPUS') return alert('Dibatalkan: kata konfirmasi tidak sesuai.');
+            lcDeleteIds(launchingData.map(c => c.id));
+        }
+
         function openEditLaunchingModal(id) {
             const item = launchingData.find(x => x.id === id);
             if (!item) return;
@@ -2669,6 +2882,7 @@
             document.getElementById('edit-l-koleksi').value = item.koleksi || '';
             document.getElementById('edit-l-variant').value = item.variant || '';
             document.getElementById('edit-l-size').value = item.size || '';
+            document.getElementById('edit-l-sku').value = item.sku || ''; document.getElementById('edit-l-skuminor').value = item.sku_minor || ''; document.getElementById('edit-l-kategori').value = item.kategori || '';
             document.getElementById('editLaunchingModal').classList.remove('hidden');
         }
 
@@ -2682,6 +2896,7 @@
                 koleksi: document.getElementById('edit-l-koleksi').value,
                 variant: document.getElementById('edit-l-variant').value,
                 size: document.getElementById('edit-l-size').value,
+                sku: document.getElementById('edit-l-sku').value.trim(), sku_minor: document.getElementById('edit-l-skuminor').value.trim(), kategori: document.getElementById('edit-l-kategori').value.trim(),
                 updated_by: currentUser.username,
                 updated_at: Date.now()
             };
@@ -2694,17 +2909,18 @@
         
         function submitBajuLaunching() {
             const br = document.getElementById('l-brand').value, p = document.getElementById('l-periode').value, t = document.getElementById('l-tahun').value, n = document.getElementById('l-nama').value, k = document.getElementById('l-koleksi').value, v = document.getElementById('l-variant').value, s = document.getElementById('l-size').value, f = document.getElementById('l-foto').files[0];
-            if(!n || !k || !v || !s) return alert("Mohon lengkapi data teks produk!");
+            if(!n || !k) return alert("Mohon lengkapi Nama Baju dan Koleksi!");
+            const sk = document.getElementById('l-sku').value.trim(), kt = document.getElementById('l-kategori').value.trim();
 
             const id = "LC-" + Date.now();
             const payload = {
-                id: id, brand: br, periode: p, tahun_periode: t, nama: n, koleksi: k, variant: v, size: s, 
+                id: id, brand: br, periode: p, tahun_periode: t, nama: n, koleksi: k, variant: v || '-', size: s || 'ALL SIZE', sku: sk, sku_minor: '', kategori: kt, 
                 kirim: '', marketing_desc: '', marketing_foto_cek: false,
                 launching_date: '', launching_time: '', launching_sources: [],
                 by: currentUser.username, created_at: Date.now()
             };
 
-            const resetForm = () => { ['l-nama','l-koleksi','l-variant','l-size','l-foto','l-tahun'].forEach(x => document.getElementById(x).value = ''); };
+            const resetForm = () => { ['l-nama','l-koleksi','l-variant','l-size','l-foto','l-tahun','l-sku','l-kategori'].forEach(x => document.getElementById(x).value = ''); };
 
             if (f) {
                 const reader = new FileReader();
@@ -2797,6 +3013,7 @@
         function renderBajuLaunching() {
             const tbody = document.getElementById('launchingTableBody'); const search = document.getElementById('searchLaunching').value.toLowerCase();
             let filtered = launchingData.filter(c => (c.nama||'').toLowerCase().includes(search) || (c.koleksi||'').toLowerCase().includes(search));
+            lcVisibleIds = filtered.map(c => c.id); const _liveIds = new Set(launchingData.map(c => c.id)); [...lcSelected].forEach(id => { if (!_liveIds.has(id)) lcSelected.delete(id); }); lcUpdateSelUi();
             if(filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="8" class="p-10 text-center text-slate-400 font-medium italic">Tidak ada jadwal ditemukan...</td></tr>`; return; }
 
             const userDivisi = currentUser.divisi || '';
@@ -2808,8 +3025,7 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
                     let infoHtml = `<div class="font-bold text-slate-700 text-sm flex justify-center items-center gap-1">${c.kirim}`;
                     if(c.kirim_history && c.kirim_history.length > 0) {
                         let tooltipText = 'Riwayat Perubahan:&#10;'; c.kirim_history.forEach(h => { const dStr = new Date(h.at).toLocaleString('id-ID'); tooltipText += `- ${dStr} | [${h.old_date}] -> [${h.new_date}] oleh [${h.by}]&#10;`; });
-                        infoHtml += `
-class="fas fa-history text-amber-500 cursor-help text-[10px]" title="${tooltipText}"></i>`;
+                        infoHtml += `<i class="fas fa-history text-amber-500 cursor-help text-[10px]" title="${tooltipText}"></i>`;
                     }
                     infoHtml += `</div><div class="text-[8.5px] text-slate-400 uppercase font-bold mt-0.5 tracking-wider">By: ${c.kirim_by}</div>`;
                     let editHtml = isGudang ? `<div class="mt-2 flex gap-1 justify-center items-center pt-2 border-t border-slate-100"><input type="date" id="input-kirim-${c.id}" value="${c.kirim}" class="text-[9px] border border-slate-200 rounded p-1 w-20"><button onclick="setTanggalGudang('${c.id}')" class="bg-amber-500 text-white text-[9px] px-2 py-1 rounded"><i class="fas fa-edit"></i></button></div>` : '';
@@ -2837,6 +3053,7 @@ class="fas fa-history text-amber-500 cursor-help text-[10px]" title="${tooltipTe
 
                 return `
                 <tr class="hover:bg-indigo-50/30 transition-colors">
+                    ${currentUser.role === 'admin' ? `<td class="p-3 text-center"><input type="checkbox" class="lc-row-chk w-4 h-4 accent-rose-500 cursor-pointer" data-id="${c.id}" onchange="lcToggleOne('${c.id}', this.checked)" ${lcSelected.has(c.id) ? 'checked' : ''}></td>` : ''}
                     <td class="p-3 text-center">
                         <div class="flex flex-col items-center gap-1.5">
                             <img src="${c.foto}" onclick="document.getElementById('zoomImageSrc').src=this.src; document.getElementById('zoomModal').classList.remove('hidden')" class="w-12 h-12 object-cover rounded-xl shadow-sm cursor-zoom-in hover:scale-110 transition-transform bg-white">
@@ -2844,7 +3061,7 @@ class="fas fa-history text-amber-500 cursor-help text-[10px]" title="${tooltipTe
                         </div>
                     </td>
                     <td class="p-3"><span class="bg-slate-800 text-white px-2 py-1 rounded text-[9px] font-black">${c.brand}</span> ${periodeLabel}</td>
-                    <td class="p-3"><div class="font-bold text-slate-700">${c.nama}</div><div class="text-[10px] text-slate-400 uppercase font-bold tracking-tight mt-0.5">${c.koleksi}</div></td>
+                    <td class="p-3"><div class="font-bold text-slate-700">${c.nama}</div><div class="text-[10px] text-slate-400 uppercase font-bold tracking-tight mt-0.5">${c.koleksi}${c.kategori ? ' · ' + _invEsc(c.kategori) : ''}</div>${(c.sku || c.sku_minor) ? `<div class="text-[9px] text-slate-400 font-mono mt-0.5">${c.sku ? 'SKU ' + _invEsc(c.sku) : ''}${c.sku_minor ? ' | Minor ' + _invEsc(c.sku_minor) : ''}</div>` : ''}</td>
                     <td class="p-3 text-[10px] text-slate-500">Var: <b>${c.variant}</b><br>Size: <b>${c.size}</b></td>
                     <td class="p-3 text-center align-middle">${uiL}</td>
                     <td class="p-3 text-center align-middle">${uiK}</td>
@@ -2856,8 +3073,8 @@ class="fas fa-history text-amber-500 cursor-help text-[10px]" title="${tooltipTe
 
         function exportLaunchingToExcel() {
             if (launchingData.length === 0) return alert("Database kosong!");
-            let csv = "Brand,Periode,Tahun,Nama Baju,Koleksi,Variant,Size,Tgl Launching,Estimasi Kirim\n";
-            launchingData.forEach(c => csv += `"${c.brand}","${c.periode||'Regular'}","${c.tahun_periode||'-'}","${c.nama}","${c.koleksi}","${c.variant}","${c.size}","${c.launching_date || '-'}","${c.kirim || '-'}"\n`);
+            let csv = "Brand,Periode,Tahun,SKU,SKU Minor,Kategori,Nama Baju,Koleksi,Variant,Size,Tgl Launching,Jam Launching,Source,Estimasi Kirim\n";
+            launchingData.forEach(c => csv += `"${c.brand}","${c.periode||'Regular'}","${c.tahun_periode||'-'}","${c.sku||'-'}","${c.sku_minor||'-'}","${c.kategori||'-'}","${c.nama}","${c.koleksi}","${c.variant}","${c.size}","${c.launching_date || '-'}","${c.launching_time || '-'}","${(c.launching_sources||[]).join(', ') || '-'}","${c.kirim || '-'}"\n`);
             downloadCSV(csv, 'Laporan_Jadwal_Launching_ZSSHI');
         }
 
@@ -2884,279 +3101,498 @@ class="fas fa-history text-amber-500 cursor-help text-[10px]" title="${tooltipTe
         function simplifyName(name) { return String(name||'').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim(); }
 
                         
+        // ==========================================
+        // PERGERAKAN BARANG: STR (SELL-THROUGH RATE) + MILESTONE SEJAK LAUNCHING
+        // ==========================================
+        const MV_MILESTONES = [30, 60, 90, 120, 180]; // hari sejak launching (30 hari = 1 bulan)
+        const _mvLbl = (n) => `${n / 30} Bln`;
+        const _mvClean = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const _mvDateCache = new Map();
+        function _mvIso(v) { if (_mvDateCache.has(v)) return _mvDateCache.get(v); const r = parseAnyDate(v); _mvDateCache.set(v, r); return r; }
+        function _mvAddDays(iso, n) { return new Date(Date.parse(iso + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10); }
+        let mvRowsAll = [], mvRowsShown = [], mvRowsById = {}, mvSig = '', mvTimelineChart = null;
+
+        function _mvPrepareLaunches() {
+            return launchingData.map(l => {
+                const vr = String(l.variant || '').toLowerCase().trim(), per = String(l.periode || '').toLowerCase();
+                return { id: l.id, brand: String(l.brand || '').toUpperCase(), nameClean: _mvClean(_lcBase(l.nama)), kolClean: _mvClean(l.koleksi), isRam: per.includes('ramadhan') || per.includes('lebaran'), varClean: _mvClean(vr), sizeOnly: /^[smlxlx\s,]+$/.test(vr) || vr === '-' || vr === '' };
+            });
+        }
+
+        // Mencari produk launching yang paling cocok untuk 1 baris sales / inventory (logika sama seperti sebelumnya, ditambah cache agar cepat)
+        function _mvBestMatch(pl, brand, nameStr, varStr, kolStr, cache) {
+            nameStr = String(nameStr).replace(/\bminor\b/g, ' ').replace(/\s+/g, ' ').trim(); // stok Minor digabung ke nama baju yang sama
+            const ck = brand + '\u0001' + nameStr + '\u0001' + varStr + '\u0001' + kolStr;
+            if (cache.has(ck)) return cache.get(ck);
+            const nameClean = _mvClean(nameStr), varClean = _mvClean(varStr), kolClean = _mvClean(kolStr);
+            const isSarimbit = nameStr.includes('sarimbit');
+            const varNoSize = isSarimbit ? _mvClean(extractRamadhanName(varStr)) : '';
+            let bestId = null, maxScore = -1;
+            for (const l of pl) {
+                if (l.brand !== brand) continue;
+                let isMatch = false, score = 0;
+                if (l.isRam) {
+                    if (isSarimbit && (varNoSize.includes(l.nameClean) || l.nameClean.includes(varNoSize))) { isMatch = true; score = l.nameClean.length + 500; }
+                } else if (!isSarimbit && (nameClean.includes(l.nameClean) || l.nameClean.includes(nameClean))) { isMatch = true; score = l.nameClean.length + 100; }
+                if (isMatch && !l.sizeOnly) score += (nameClean.includes(l.varClean) || varClean.includes(l.varClean)) ? 100 : -50;
+                if (isMatch && l.kolClean && kolClean) score += (kolClean.includes(l.kolClean) || l.kolClean.includes(kolClean)) ? 200 : -500;
+                if (isMatch && score > maxScore) { maxScore = score; bestId = l.id; }
+            }
+            cache.set(ck, bestId); return bestId;
+        }
+
+        const _mvSizeOrder = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL', 'ALL SIZE'];
+        function _mvSize(v) {
+            const s = String(v || '').trim(); if (!s || s === '-') return 'ALL SIZE';
+            const a = extractSize(s); if (a) return a;
+            const m = s.match(/(?:^|[\s\/\-,])(XXXL|XXL|XL|XS|L|M|S|ALL\s*SIZE|ALLSIZE)$/i);
+            if (m) { const u = m[1].toUpperCase().replace(/\s+/g, ' '); return u === 'ALLSIZE' ? 'ALL SIZE' : u; }
+            return 'ALL SIZE';
+        }
+
+        function computeMovementStats() {
+            const stats = {};
+            launchingData.forEach(l => { stats[l.id] = { terjual: 0, revenue: 0, sisaNormal: 0, sisaMinor: 0, sources: {}, variants: {}, detailedSales: [], daily: new Map(), noDateQty: 0, sizes: {} }; });
+            const pl = _mvPrepareLaunches(), cache = new Map();
+            const szOf = (st, size) => st.sizes[size] || (st.sizes[size] = { sold: 0, normal: 0, minor: 0 });
+
+            rawSalesData.forEach(sale => {
+                const id = _mvBestMatch(pl, String(sale.Brand || '').toUpperCase(), String(sale['Nama Baju'] || '').toLowerCase(), String(sale.Variant || '').toLowerCase(), String(sale.Koleksi || '').toLowerCase(), cache);
+                if (!id) return;
+                const st = stats[id], qty = parseInt(sale['Qty Terjual']) || 0, src = sale.Source || 'Lainnya', size = _mvSize(sale.Variant);
+                st.terjual += qty; st.revenue += parseFloat(sale.Revenue) || 0;
+                if (!st.sources[size]) st.sources[size] = {};
+                st.sources[size][src] = (st.sources[size][src] || 0) + qty;
+                szOf(st, size).sold += qty;
+                const iso = _mvIso(sale.Tanggal);
+                if (iso) st.daily.set(iso, (st.daily.get(iso) || 0) + qty); else st.noDateQty += qty;
+                st.detailedSales.push({ "Tanggal": sale.Tanggal || "-", "Periode": sale.Periode || "-", "Nama Customer": sale['Nama Customer'] || "-", "Source": src, "Nama Baju (Sales)": sale['Nama Baju'] || "-", "Variant (Sales)": sale['Variant'] || "-", "Qty": qty, "Revenue (Rp)": sale.Revenue || 0 });
+            });
+
+            inventory.forEach(inv => {
+                const id = _mvBestMatch(pl, String(inv.brand || '').toUpperCase(), String(inv.cleanName || '').toLowerCase(), String(inv.variant || '').toLowerCase(), String(inv.collection || '').toLowerCase(), cache);
+                if (!id) return;
+                const st = stats[id], qty = parseInt(inv.onHand) || 0, vName = (inv.variant && inv.variant !== '-') ? String(inv.variant).trim() : 'All Size', sz = szOf(st, _mvSize(inv.variant));
+                if (!st.variants[vName]) st.variants[vName] = { normal: 0, minor: 0 };
+                if ((inv.condition || 'Normal') === 'Minor') { st.sisaMinor += qty; st.variants[vName].minor += qty; sz.minor += qty; }
+                else { st.sisaNormal += qty; st.variants[vName].normal += qty; sz.normal += qty; }
+            });
+            return stats;
+        }
+
+        // Menggabungkan statistik beberapa baris launching (mis. produk utama + Minor) menjadi satu nama baju
+        function _mvMergeStats(list) {
+            const m = { terjual: 0, revenue: 0, sisaNormal: 0, sisaMinor: 0, sources: {}, variants: {}, detailedSales: [], daily: new Map(), noDateQty: 0, sizes: {} };
+            list.forEach(s => {
+                m.terjual += s.terjual; m.revenue += s.revenue; m.sisaNormal += s.sisaNormal; m.sisaMinor += s.sisaMinor; m.noDateQty += s.noDateQty;
+                for (const sz in s.sources) { const t = m.sources[sz] = m.sources[sz] || {}; for (const src in s.sources[sz]) t[src] = (t[src] || 0) + s.sources[sz][src]; }
+                for (const v in s.variants) { const t = m.variants[v] = m.variants[v] || { normal: 0, minor: 0 }; t.normal += s.variants[v].normal; t.minor += s.variants[v].minor; }
+                for (const sz in s.sizes) { const t = m.sizes[sz] = m.sizes[sz] || { sold: 0, normal: 0, minor: 0 }; t.sold += s.sizes[sz].sold; t.normal += s.sizes[sz].normal; t.minor += s.sizes[sz].minor; }
+                m.detailedSales = m.detailedSales.concat(s.detailedSales);
+                s.daily.forEach((q, d) => m.daily.set(d, (m.daily.get(d) || 0) + q));
+            });
+            return m;
+        }
+
+        function mvRecommend(r) {
+            if (r.status === 'NODATA') return 'Belum ada data penjualan/stok yang cocok';
+            if (r.status === 'NODATE') return 'Isi tanggal launching agar analisis akurat';
+            if (r.status === 'UPCOMING') return 'Belum rilis';
+            if (r.status === 'SLOW') {
+                if (r.strPct < 30) return 'Clearance: diskon agresif / bundling + push konten';
+                if (r.strPct < 60) return 'Bundling atau promo bertarget (flash sale)';
+                return 'Promo ringan / dorong marketing';
+            }
+            if (r.strPct >= 80) return r.sisaTotal > 0 ? 'Laris: pertimbangkan restock / re-order' : 'Sold out';
+            if (r.estHabis !== null && r.estHabis <= 14) return 'Stok menipis, siapkan restock';
+            return 'Masa toleransi, pantau terus';
+        }
+
+        function mvBuildRows() {
+            const sig = launchingData.map(l => [l.id, l.brand, l.nama, l.koleksi, l.variant, l.periode, l.launching_date, l.sku, l.sku_minor, l.kategori, (l.foto || '').length].join('~')).join('|') + '#' + rawSalesData.length + '#' + inventory.length;
+            if (sig === mvSig && mvRowsAll.length) return mvRowsAll;
+            const stats = computeMovementStats(), today = _invTodayIso(), groups = new Map();
+            // 1 baris STR = 1 nama baju (brand + nama tanpa kata Minor + koleksi)
+            launchingData.forEach(l => {
+                const k = String(l.brand || '').toUpperCase() + '|' + _mvClean(_lcBase(l.nama)) + '|' + _mvClean(l.koleksi);
+                if (!groups.has(k)) groups.set(k, []);
+                groups.get(k).push(l);
+            });
+            mvRowsAll = [...groups.values()].map(docs => {
+                const main = docs.find(d => !_lcIsMinor(d.nama)) || docs[0];
+                const s = _mvMergeStats(docs.map(d => stats[d.id])), sisaTotal = s.sisaNormal + s.sisaMinor, produksi = s.terjual + sisaTotal;
+                const launchIso = docs.map(d => d.launching_date ? _mvIso(d.launching_date) : null).filter(Boolean).sort()[0] || null;
+                const age = launchIso ? _invDaysBetween(today, launchIso) : null;
+                const strPct = produksi > 0 ? (s.terjual / produksi) * 100 : 0;
+                const ms = {}; MV_MILESTONES.forEach(n => ms[n] = null);
+                if (launchIso) {
+                    const entries = [...s.daily.entries()].map(([d, q]) => [_invDaysBetween(d, launchIso), q]);
+                    MV_MILESTONES.forEach(n => { if (age >= n) ms[n] = entries.reduce((a, e) => e[0] <= n ? a + e[1] : a, 0); });
+                }
+                const velocity = (age !== null && age > 0 && s.terjual > 0) ? s.terjual / age : 0;
+                const estHabis = (velocity > 0 && sisaTotal > 0) ? Math.ceil(sisaTotal / velocity) : null;
+                let status = 'FAST';
+                if (produksi === 0) status = 'NODATA'; else if (age === null) status = 'NODATE'; else if (age < 0) status = 'UPCOMING'; else if (age > 30 && strPct < 80) status = 'SLOW';
+                const vars = [...new Set(docs.map(d => String(d.variant || '').trim()).filter(v => v && v !== '-' && !/^[smlxs\s,]+$/i.test(v)))];
+                const sizeRows = Object.keys(s.sizes).sort((a, b) => { const ia = _mvSizeOrder.indexOf(a), ib = _mvSizeOrder.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b); }).map(sz => {
+                    const z = s.sizes[sz], sisa = z.normal + z.minor, prod = z.sold + sisa;
+                    return { size: sz, sold: z.sold, normal: z.normal, minor: z.minor, sisa, prod, str: prod > 0 ? z.sold / prod * 100 : 0 };
+                }).filter(z => z.prod > 0);
+                const foto = (docs.find(d => d.foto && !/placeholder/i.test(d.foto)) || main).foto;
+                const row = { id: main.id, docIds: docs.map(d => d.id), brand: main.brand || '-', koleksi: main.koleksi || '-', periode: main.periode || 'Reguler', tahun: main.tahun_periode || '', nama: _lcBase(main.nama), sku: docs.map(d => d.sku).find(Boolean) || '', skuMinor: docs.map(d => d.sku_minor).find(Boolean) || '', kategori: docs.map(d => d.kategori).find(Boolean) || '', variant: vars.join(', '), size: '', foto, launchIso, age, terjual: s.terjual, revenue: s.revenue, sisaNormal: s.sisaNormal, sisaMinor: s.sisaMinor, sisaTotal, produksi, strPct, ms, velocity, estHabis, status, sizeRows, stats: s };
+                row.rekom = mvRecommend(row);
+                return row;
+            });
+            mvRowsById = {}; mvRowsAll.forEach(r => mvRowsById[r.id] = r);
+            mvSig = sig;
+            return mvRowsAll;
+        }
+
+        function mvApplyFilters(rows) {
+            const g = (id, d) => { const e = document.getElementById(id); return e ? e.value : d; };
+            const search = g('searchMovement', '').toLowerCase(), fP = g('filterPeriodeMovement', 'ALL'), fB = g('filterBrandMovement', 'ALL'), fK = g('filterKoleksiMovement', 'ALL'), fS = g('filterStatusMovement', 'ALL'), sort = g('sortMovement', 'default');
+            let out = rows.filter(r => (r.nama.toLowerCase().includes(search) || r.koleksi.toLowerCase().includes(search) || r.variant.toLowerCase().includes(search))
+                && (fP === 'ALL' || r.periode === fP) && (fB === 'ALL' || r.brand === fB) && (fK === 'ALL' || r.koleksi === fK) && (fS === 'ALL' || r.status === fS));
+            const cmp = { str_desc: (a, b) => b.strPct - a.strPct, str_asc: (a, b) => a.strPct - b.strPct, sold_desc: (a, b) => b.terjual - a.terjual, vel_desc: (a, b) => b.velocity - a.velocity, age_desc: (a, b) => (b.age ?? -1e9) - (a.age ?? -1e9), launch_desc: (a, b) => (a.age ?? 1e9) - (b.age ?? 1e9) }[sort];
+            if (cmp) out = [...out].sort(cmp);
+            return out;
+        }
+
+        const _mvStatusMap = {
+            FAST: ['Fast Selling', 'bg-emerald-100 text-emerald-700 border-emerald-200'], SLOW: ['Slow Selling', 'bg-rose-100 text-rose-700 border-rose-200'],
+            UPCOMING: ['Belum Rilis', 'bg-amber-100 text-amber-700 border-amber-200'], NODATE: ['Tgl Kosong', 'bg-slate-100 text-slate-500 border-slate-200'], NODATA: ['No Data', 'bg-slate-100 text-slate-500 border-slate-200']
+        };
+        const mvStatusBadge = (st) => { const m = _mvStatusMap[st] || _mvStatusMap.NODATA; return `<span class="${m[1]} px-2 py-1 rounded-md text-[10px] font-black uppercase border shadow-sm">${m[0]}</span>`; };
+        const _mvStrColor = (p) => p >= 80 ? '#10b981' : p >= 50 ? '#f59e0b' : '#f43f5e';
+
+        function renderMvKpis(rows) {
+            const el = document.getElementById('movementKpis'); if (!el) return;
+            const sold = rows.reduce((a, r) => a + r.terjual, 0), sisa = rows.reduce((a, r) => a + r.sisaTotal, 0), prod = sold + sisa;
+            const fast = rows.filter(r => r.status === 'FAST').length, slow = rows.filter(r => r.status === 'SLOW').length;
+            const card = (label, val, sub, cls) => `<div class="rounded-2xl border ${cls} p-4 bg-white shadow-sm"><p class="text-[10px] font-extrabold uppercase tracking-wider opacity-70 mb-1">${label}</p><p class="text-2xl font-black">${val}</p><p class="text-[10px] font-bold opacity-70 mt-1">${sub}</p></div>`;
+            el.innerHTML =
+                card('Jumlah Produk', rows.length.toLocaleString('id-ID'), 'sesuai filter', 'border-slate-200 text-slate-700') +
+                card('Total Terjual', sold.toLocaleString('id-ID') + ' <span class="text-xs font-bold">pcs</span>', 'sejak launching', 'border-emerald-100 text-emerald-700') +
+                card('Sisa Gudang', sisa.toLocaleString('id-ID') + ' <span class="text-xs font-bold">pcs</span>', 'normal + minor', 'border-amber-100 text-amber-700') +
+                card('STR Gabungan', (prod > 0 ? (sold / prod * 100).toFixed(1) : '0.0') + '%', 'total terjual / total produksi', 'border-indigo-100 text-indigo-700') +
+                card('Fast Selling', fast.toLocaleString('id-ID'), 'produk', 'border-emerald-100 text-emerald-700') +
+                card('Slow Selling', slow.toLocaleString('id-ID'), 'produk perlu aksi', 'border-rose-100 text-rose-700');
+        }
+
+        function mvMilestoneChips(r) {
+            return '<div class="flex gap-1.5 justify-center">' + MV_MILESTONES.map(n => {
+                const v = r.ms[n];
+                if (v === null) return `<div class="min-w-[52px] rounded-lg border border-dashed border-slate-200 bg-slate-50 px-1.5 py-1 text-center" title="Belum sampai ${n} hari"><div class="text-[8px] font-extrabold text-slate-300 uppercase">${_mvLbl(n)}</div><div class="text-[11px] font-bold text-slate-300">-</div></div>`;
+                const p = r.produksi > 0 ? v / r.produksi * 100 : 0;
+                return `<div class="min-w-[52px] rounded-lg border border-purple-100 bg-purple-50/60 px-1.5 py-1 text-center" title="Terjual kumulatif s/d hari ke-${n}: ${v} pcs (STR ${p.toFixed(1)}%)"><div class="text-[8px] font-extrabold text-purple-400 uppercase">${_mvLbl(n)}</div><div class="text-xs font-black text-slate-700">${v.toLocaleString('id-ID')}</div><div class="text-[8px] font-bold text-emerald-500">${p.toFixed(0)}%</div></div>`;
+            }).join('') + '</div>';
+        }
+
+        function mvRowHtml(r) {
+            let daysTxt = '<span class="text-[9px] text-slate-400 italic">Belum Diatur</span>';
+            if (r.age !== null) {
+                if (r.age >= 0) daysTxt = `<span class="text-[9px] font-extrabold text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">${r.age === 0 ? 'Baru Hari Ini' : 'Berjalan ' + r.age + ' Hari'}</span>`;
+                else daysTxt = `<span class="text-[9px] font-bold text-amber-500 bg-amber-50 px-2 py-0.5 rounded border border-amber-100">Rilis ${Math.abs(r.age)} Hari Lagi</span>`;
+            }
+            const vel = r.velocity > 0 ? `<div class="font-black text-emerald-600 text-sm"><i class="fas fa-tachometer-alt mr-1 text-xs"></i>${r.velocity.toFixed(1)} <span class="text-[9px] font-normal text-emerald-400">pcs/hari</span></div>` + (r.estHabis !== null ? `<div class="text-[9px] font-bold text-slate-400 mt-1">Est. habis ±${r.estHabis.toLocaleString('id-ID')} hari</div>` : (r.sisaTotal === 0 ? '<div class="text-[9px] font-bold text-emerald-500 mt-1">Stok habis</div>' : '')) : '<span class="text-slate-300">-</span>';
+            const isSpecial = /ramadhan|lebaran/i.test(r.periode);
+            const varTxt = (r.variant && r.variant.length > 2 && r.variant !== '-') ? `<div class="text-[9px] text-indigo-500 font-bold mt-1"><i class="fas fa-tag mr-1"></i>${_invEsc(r.variant)}</div>` : '';
+            const foto = r.foto ? `<img src="${r.foto}" class="w-10 h-10 object-cover rounded-lg shadow-sm border border-slate-200">` : '';
+            return `<tr class="hover:bg-slate-50 transition-colors">
+                <td class="p-4 cursor-pointer group" onclick="showBreakdownById('${r.id}')"><div class="flex items-center gap-3">${foto}<div><div class="font-bold text-slate-700 text-xs">${_invEsc(r.nama)}</div><div class="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">${_invEsc(r.brand)} - ${_invEsc(r.koleksi)} <span class="text-indigo-500 ml-0.5 font-black border border-indigo-100 bg-indigo-50 px-1 py-0.5 rounded">${_invEsc(r.periode)}${isSpecial && r.tahun ? ' ' + _invEsc(r.tahun) : ''}</span></div>${varTxt}${(r.sku || r.kategori) ? `<div class="text-[9px] text-slate-400 font-mono mt-1">${r.sku ? _invEsc(r.sku) : ''}${r.skuMinor ? ' | ' + _invEsc(r.skuMinor) : ''}${r.kategori ? ' · ' + _invEsc(r.kategori) : ''}</div>` : ''}</div></div></td>
+                <td class="p-4 text-center"><div class="text-xs font-bold text-slate-600 mb-1.5">${r.launchIso ? _invFmtDate(r.launchIso) : '-'}</div>${daysTxt}</td>
+                <td class="p-4 text-right"><div class="font-black text-emerald-600 text-sm cursor-pointer hover:underline" onclick="showBreakdownById('${r.id}')">${r.terjual.toLocaleString('id-ID')} <span class="text-[9px] font-normal text-emerald-400">pcs</span></div></td>
+                <td class="p-4 text-right"><div class="font-black text-amber-600 cursor-pointer hover:underline" onclick="showStockById('${r.id}')" title="Klik untuk rincian varian">${r.sisaTotal.toLocaleString('id-ID')} <span class="text-[9px] font-normal text-amber-400">pcs</span></div></td>
+                <td class="p-4 text-center"><div class="flex flex-col items-center gap-1"><span class="font-black text-sm" style="color:${_mvStrColor(r.strPct)}">${r.strPct.toFixed(1)}%</span><div class="w-full bg-slate-100 rounded-full h-1.5 max-w-[80px]"><div class="h-1.5 rounded-full" style="width:${Math.min(r.strPct, 100)}%;background:${_mvStrColor(r.strPct)}"></div></div></div></td>
+                <td class="p-4">${mvMilestoneChips(r)}</td>
+                <td class="p-4 text-center">${vel}</td>
+                <td class="p-4 text-center"><div class="flex flex-col gap-1.5 items-center">${mvStatusBadge(r.status)}<div class="text-[9px] text-slate-400 font-medium max-w-[170px] whitespace-normal leading-tight">${_invEsc(r.rekom)}</div><div class="flex gap-1.5"><button onclick="openStrTimeline('${r.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-[10px] font-bold px-2.5 py-1.5 rounded-lg border border-indigo-200 transition-colors shadow-sm"><i class="fas fa-chart-line mr-1"></i>Timeline</button><button onclick="exportDetailPenjualan('${r.id}')" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-600 text-[10px] font-bold px-2.5 py-1.5 rounded-lg border border-emerald-200 transition-colors shadow-sm"><i class="fas fa-file-excel mr-1"></i>Detail</button></div></div></td>
+            </tr>`;
+        }
+
+        // Penjualan per channel (Source) untuk 1 nama baju, diurutkan dari yang terbanyak
+        function _mvChannels(r) {
+            const m = {};
+            for (const sz in r.stats.sources) for (const src in r.stats.sources[sz]) m[src] = (m[src] || 0) + r.stats.sources[sz][src];
+            return Object.entries(m).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).map(e => ({ src: e[0], qty: e[1] }));
+        }
+
+        function mvSizeRowHtml(r) {
+            const lbl = '<span class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 mr-1"><i class="fas fa-ruler-horizontal mr-1"></i>Rincian Size</span>';
+            if (!r.sizeRows.length) return `<tr class="bg-slate-50/60"><td colspan="8" class="px-4 pb-3 pt-1"><div class="flex items-center gap-2">${lbl}<span class="text-[10px] text-slate-400 italic">belum ada data size untuk produk ini</span></div></td></tr>`;
+            const chips = r.sizeRows.map(z => `<div class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 min-w-[104px]"><div class="flex items-center justify-between gap-3"><span class="text-[10px] font-black text-indigo-600">${_invEsc(z.size)}</span><span class="text-[10px] font-black" style="color:${_mvStrColor(z.str)}">${z.str.toFixed(0)}%</span></div><div class="text-[9px] text-slate-500 font-bold mt-0.5">Jual ${z.sold.toLocaleString('id-ID')} · Sisa ${z.sisa.toLocaleString('id-ID')}</div></div>`).join('');
+            return `<tr class="bg-slate-50/60"><td colspan="8" class="px-4 pb-3 pt-1"><div class="flex flex-wrap items-center gap-2">${lbl}${chips}</div></td></tr>`;
+        }
+
+        function showBreakdownById(id) { const r = mvRowsById[id]; if (r) showBreakdown(r.nama, encodeURIComponent(JSON.stringify(r.stats.sources))); }
+        function showStockById(id) { const r = mvRowsById[id]; if (r) showStockDetail(String(r.nama).replace(/'/g, "\\'"), r.sisaNormal, r.sisaMinor, encodeURIComponent(JSON.stringify(r.stats.variants))); }
+
         function renderMovementApp() {
-            const tbody = document.getElementById('movementTableBody'); 
-            const search = document.getElementById('searchMovement').value.toLowerCase();
-            const filterPeriode = document.getElementById('filterPeriodeMovement') ? document.getElementById('filterPeriodeMovement').value : 'ALL';
-            const filterBrand = document.getElementById('filterBrandMovement') ? document.getElementById('filterBrandMovement').value : 'ALL';
-            const filterKoleksi = document.getElementById('filterKoleksiMovement') ? document.getElementById('filterKoleksiMovement').value : 'ALL';
-            
-            if (launchingData.length === 0) { 
-                tbody.innerHTML = `<tr><td colspan="6" class="p-10 text-center text-slate-400 font-medium italic">Belum ada data di jadwal launching...</td></tr>`; 
-                return; 
+            const tbody = document.getElementById('movementTableBody'); if (!tbody) return;
+            if (launchingData.length === 0) {
+                mvRowsShown = []; renderMvKpis([]);
+                tbody.innerHTML = `<tr><td colspan="8" class="p-10 text-center text-slate-400 font-medium italic">Belum ada data di jadwal launching...</td></tr>`; return;
+            }
+            mvRowsShown = mvApplyFilters(mvBuildRows());
+            renderMvKpis(mvRowsShown);
+            const _sizeMode = (document.getElementById('sizeModeMovement') || {}).value === 'show';
+            tbody.innerHTML = mvRowsShown.length ? mvRowsShown.map(r => mvRowHtml(r) + (_sizeMode ? mvSizeRowHtml(r) : '')).join('') : `<tr><td colspan="8" class="p-10 text-center text-slate-400 font-medium italic">Tidak ada produk yang cocok dengan filter...</td></tr>`;
+        }
+
+        // ---------- MODAL TIMELINE ----------
+        function openStrTimeline(id) {
+            const r = mvRowsById[id]; if (!r) return;
+            document.getElementById('strTlTitle').innerText = r.nama;
+            document.getElementById('strTlSub').innerText = `${r.brand} · ${r.koleksi} · ${r.periode}${r.variant ? ' · ' + r.variant : ''} · Launching ${r.launchIso ? _invFmtDate(r.launchIso) : 'belum diatur'}`;
+            const card = (l, v, s, c) => `<div class="rounded-2xl border ${c} p-3"><p class="text-[9px] font-extrabold uppercase tracking-wider opacity-70 mb-1">${l}</p><p class="text-lg font-black">${v}</p><p class="text-[9px] font-bold opacity-70 mt-0.5">${s}</p></div>`;
+            document.getElementById('strTlCards').innerHTML =
+                card('Terjual', r.terjual.toLocaleString('id-ID') + ' pcs', formatRupiah(r.revenue), 'bg-emerald-50 border-emerald-100 text-emerald-700') +
+                card('Sisa Gudang', r.sisaTotal.toLocaleString('id-ID') + ' pcs', `Normal ${r.sisaNormal} | Minor ${r.sisaMinor}`, 'bg-amber-50 border-amber-100 text-amber-700') +
+                card('STR Saat Ini', r.strPct.toFixed(1) + '%', `dari ${r.produksi.toLocaleString('id-ID')} pcs produksi (est.)`, 'bg-indigo-50 border-indigo-100 text-indigo-700') +
+                card('Kecepatan', r.velocity > 0 ? r.velocity.toFixed(1) + ' pcs/hari' : '-', r.estHabis !== null ? `Est. habis ±${r.estHabis} hari` : '', 'bg-purple-50 border-purple-100 text-purple-700') +
+                card('Status', _mvStatusMap[r.status][0], r.rekom, 'bg-slate-50 border-slate-200 text-slate-700');
+
+            const body = document.getElementById('strTlTable');
+            if (!r.launchIso) { body.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400 italic">Tanggal launching belum diatur, milestone tidak dapat dihitung.</td></tr>'; }
+            else {
+                let prev = 0, html = '';
+                MV_MILESTONES.forEach(n => {
+                    const v = r.ms[n], tgl = _invFmtDate(_mvAddDays(r.launchIso, n));
+                    if (v === null) { html += `<tr class="text-slate-300"><td class="px-4 py-3 font-bold">${_mvLbl(n)} <span class="font-normal">(${n} hari)</span></td><td class="px-4 py-3 text-center">${tgl}</td><td class="px-4 py-3 text-right" colspan="3">Belum tercapai${r.age >= 0 ? ` (${n - r.age} hari lagi)` : ''}</td></tr>`; return; }
+                    const p = r.produksi > 0 ? v / r.produksi * 100 : 0, inc = v - prev; prev = v;
+                    html += `<tr><td class="px-4 py-3 font-bold text-slate-700">${_mvLbl(n)} <span class="font-normal text-slate-400">(${n} hari)</span></td><td class="px-4 py-3 text-center text-slate-500">${tgl}</td><td class="px-4 py-3 text-right font-black text-slate-700">${v.toLocaleString('id-ID')} pcs</td><td class="px-4 py-3 text-right font-bold ${inc > 0 ? 'text-emerald-600' : 'text-slate-400'}">+${inc.toLocaleString('id-ID')} pcs</td><td class="px-4 py-3"><div class="flex items-center justify-center gap-2"><span class="font-black w-12 text-right" style="color:${_mvStrColor(p)}">${p.toFixed(1)}%</span><div class="w-24 bg-slate-100 rounded-full h-1.5"><div class="h-1.5 rounded-full" style="width:${Math.min(p, 100)}%;background:${_mvStrColor(p)}"></div></div></div></td></tr>`;
+                });
+                html += `<tr class="bg-indigo-50/50"><td class="px-4 py-3 font-black text-indigo-700">Saat Ini</td><td class="px-4 py-3 text-center text-indigo-500">${_invFmtDate(_invTodayIso())} (hari ke-${r.age})</td><td class="px-4 py-3 text-right font-black text-indigo-700">${r.terjual.toLocaleString('id-ID')} pcs</td><td class="px-4 py-3 text-right text-slate-400">-</td><td class="px-4 py-3 text-center font-black" style="color:${_mvStrColor(r.strPct)}">${r.strPct.toFixed(1)}%</td></tr>`;
+                body.innerHTML = html;
             }
 
-            let launchStats = {};
-            launchingData.forEach(l => {
-                launchStats[l.id] = { terjual: 0, sisaNormal: 0, sisaMinor: 0, sources: {}, variants: {}, detailedSales: [] };
+            if (mvTimelineChart) { mvTimelineChart.destroy(); mvTimelineChart = null; }
+            const box = document.getElementById('strTlChartBox'), empty = document.getElementById('strTlChartEmpty');
+            const entries = r.launchIso ? [...r.stats.daily.entries()].map(([d, q]) => [_invDaysBetween(d, r.launchIso), q]) : [];
+            if (!r.launchIso || entries.length === 0 || r.age < 0) { box.classList.add('hidden'); empty.classList.remove('hidden'); }
+            else {
+                box.classList.remove('hidden'); empty.classList.add('hidden');
+                const maxDay = Math.max(r.age, ...entries.map(e => e[0]), 0), weeks = Math.min(Math.ceil(maxDay / 7), 104);
+                const labels = [], qtyData = [], strData = [];
+                for (let w = 0; w <= weeks; w++) { const lim = w * 7; const cum = entries.reduce((a, e) => e[0] <= lim ? a + e[1] : a, 0); labels.push(w === 0 ? 'Hari 0' : 'Mg ' + w); qtyData.push(cum); strData.push(r.produksi > 0 ? +(cum / r.produksi * 100).toFixed(1) : 0); }
+                mvTimelineChart = new Chart(document.getElementById('strTlChart'), {
+                    type: 'line',
+                    data: { labels, datasets: [
+                        { label: 'Terjual Kumulatif (pcs)', data: qtyData, borderColor: '#6366f1', backgroundColor: 'rgba(99,102,241,0.12)', fill: true, tension: 0.3, pointRadius: 2, yAxisID: 'y' },
+                        { label: 'STR Kumulatif (%)', data: strData, borderColor: '#10b981', borderDash: [6, 4], tension: 0.3, pointRadius: 0, yAxisID: 'y1' }
+                    ] },
+                    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { datalabels: { display: false }, legend: { position: 'bottom', labels: { usePointStyle: true } } },
+                        scales: { y: { beginAtZero: true, title: { display: true, text: 'pcs' } }, y1: { position: 'right', beginAtZero: true, max: 100, grid: { drawOnChartArea: false }, title: { display: true, text: 'STR %' } }, x: { grid: { display: false }, ticks: { maxTicksLimit: 14 } } } }
+                });
+            }
+            document.getElementById('strTimelineModal').classList.remove('hidden');
+        }
+
+        // ---------- EXPORT EXCEL (ExcelJS) ----------
+        function _mvAddSheet(wb, opt) {
+            const { name, title, info = [], columns, rows, freezeCols = 0, totalRow = false } = opt;
+            const nCols = columns.length, thin = { style: 'thin', color: { argb: 'FFE2E8F0' } }, solid = (argb) => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
+            const ws = wb.addWorksheet(name.slice(0, 31), { views: [{ showGridLines: false }] });
+            columns.forEach((c, i) => { let w = c.w; if (c.t === 'text') { const mx = rows.reduce((a, o, idx) => Math.max(a, String(c.v(o, idx) ?? '').length), String(c.h).length); w = Math.min(Math.max(c.w, mx + 3), 70); } ws.getColumn(i + 1).width = w; });
+            ws.mergeCells(1, 1, 1, nCols);
+            const t = ws.getCell(1, 1); t.value = title; t.font = { bold: true, size: 14, color: { argb: 'FFFFFFFF' } }; t.fill = solid('FF4F46E5'); t.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; ws.getRow(1).height = 30;
+            info.forEach((txt, i) => { ws.mergeCells(2 + i, 1, 2 + i, nCols); const c = ws.getCell(2 + i, 1); c.value = txt; c.font = { italic: true, size: 9, color: { argb: 'FF64748B' } }; c.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 }; ws.getRow(2 + i).height = 15; });
+            const hr = info.length + 3, hRow = ws.getRow(hr); hRow.height = 40;
+            columns.forEach((c, i) => { const cell = hRow.getCell(i + 1); cell.value = c.h; cell.font = { bold: true, size: 10, color: { argb: 'FFFFFFFF' } }; cell.fill = solid(c.hfill || 'FF312E81'); cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true }; cell.border = { top: thin, bottom: thin, left: thin, right: thin }; });
+            if (!rows.length) { ws.mergeCells(hr + 1, 1, hr + 1, nCols); const c = ws.getCell(hr + 1, 1); c.value = 'Tidak ada data untuk ditampilkan'; c.font = { italic: true, color: { argb: 'FF94A3B8' } }; c.alignment = { horizontal: 'center', vertical: 'middle' }; ws.getRow(hr + 1).height = 24; }
+            rows.forEach((o, idx) => {
+                const row = ws.getRow(hr + 1 + idx); row.height = 20; const zebra = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF8FAFC';
+                columns.forEach((c, i) => {
+                    const cell = row.getCell(i + 1), val = c.v(o, idx); cell.value = val;
+                    cell.fill = solid((c.fill && c.fill(val, o)) || zebra); cell.border = { top: thin, bottom: thin, left: thin, right: thin };
+                    cell.font = { size: 10, bold: c.bold === true || c.t === 'rank', color: { argb: (typeof val === 'string' && val === '-') ? 'FFCBD5E1' : 'FF1E293B' } };
+                    const isNum = typeof val === 'number' || val instanceof Date;
+                    if (c.t === 'rank' || c.t === 'center' || !isNum && c.t !== 'text') cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                    else if (c.t === 'text') cell.alignment = { horizontal: 'left', vertical: 'middle', indent: 1 };
+                    else { cell.alignment = { horizontal: c.t === 'date' ? 'center' : 'right', vertical: 'middle', indent: c.t === 'date' ? 0 : 1 }; cell.numFmt = { rp: '"Rp" #,##0', pct: '0.0%', dec: '#,##0.0', date: 'dd mmm yyyy', int: '#,##0' }[c.t] || '#,##0'; }
+                });
             });
+            if (totalRow && rows.length) {
+                const tr = ws.getRow(hr + 1 + rows.length); tr.height = 24; const medium = { style: 'medium', color: { argb: 'FF4F46E5' } };
+                columns.forEach((c, i) => {
+                    const cell = tr.getCell(i + 1); cell.value = i === 0 ? 'TOTAL' : (c.tot ? c.tot(rows) : ''); cell.fill = solid('FFE0E7FF'); cell.border = { top: medium, bottom: thin, left: thin, right: thin }; cell.font = { bold: true, size: 10, color: { argb: 'FF312E81' } };
+                    if (i === 0) cell.alignment = { horizontal: 'center', vertical: 'middle' }; else if (c.t === 'text' || c.t === 'center') cell.alignment = { horizontal: 'center', vertical: 'middle' };
+                    else { cell.alignment = { horizontal: 'right', vertical: 'middle', indent: 1 }; cell.numFmt = { rp: '"Rp" #,##0', pct: '0.0%', dec: '#,##0.0', int: '#,##0' }[c.t] || '#,##0'; }
+                });
+            }
+            ws.views = [{ state: 'frozen', xSplit: freezeCols, ySplit: hr, showGridLines: false }];
+            if (rows.length > 1) ws.autoFilter = { from: { row: hr, column: 1 }, to: { row: hr, column: nCols } };
+            ws.pageSetup = { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 };
+            return ws;
+        }
+        async function _mvDownload(wb, filename) {
+            const buf = await wb.xlsx.writeBuffer(), blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+            const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = filename; a.style.display = 'none';
+            document.body.appendChild(a); a.click(); document.body.removeChild(a); setTimeout(() => URL.revokeObjectURL(url), 3000);
+        }
+        const _mvStrFill = (v) => (typeof v !== 'number') ? null : v >= 0.8 ? 'FFD1FAE5' : v >= 0.5 ? 'FFFEF3C7' : 'FFFEE2E2';
+        const _mvStatFill = (v) => v === 'Fast Selling' ? 'FFD1FAE5' : v === 'Slow Selling' ? 'FFFEE2E2' : v === 'Belum Rilis' ? 'FFFEF3C7' : null;
 
-            const cleanStr = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        function _mvFilterInfo() {
+            const g = (id) => { const e = document.getElementById(id); return e && e.value !== 'ALL' ? e.options[e.selectedIndex].text : 'Semua'; };
+            const s = (document.getElementById('searchMovement') || {}).value || '';
+            return [`Filter  |  Brand: ${g('filterBrandMovement')}   |   Koleksi: ${g('filterKoleksiMovement')}   |   Periode: ${g('filterPeriodeMovement')}   |   Status: ${g('filterStatusMovement')}${s ? '   |   Cari: ' + s : ''}`,
+                'STR = Terjual / (Terjual + Sisa Gudang).  Milestone = terjual kumulatif sejak tanggal launching (30 hari = 1 bulan).  Sisa gudang diambil dari data Inventory terakhir.',
+                `Dibuat: ${new Date().toLocaleString('id-ID')}`];
+        }
 
-            // 1. ITERASI SALES DATA
-            rawSalesData.forEach(sale => {
-                const sNameStr = String(sale['Nama Baju'] || '').toLowerCase();
-                const sVarStr = String(sale['Variant'] || '').toLowerCase();
-                const sKoleksiStr = String(sale['Koleksi'] || '').toLowerCase();
-                
-                const sNameClean = cleanStr(sNameStr);
-                const sVarClean = cleanStr(sVarStr);
-                const sKoleksiClean = cleanStr(sKoleksiStr);
-                
-                const sBrand = String(sale.Brand || '').toUpperCase();
-                const sQty = parseInt(sale['Qty Terjual']) || 0;
-                const sSource = sale.Source || 'Lainnya';
-                const sSize = extractSize(sale['Variant']) || 'ALL SIZE';
-                
-                const isSarimbitSale = sNameStr.includes('sarimbit');
-
-                let bestMatchId = null;
-                let maxScore = -1;
-
-                launchingData.forEach(launch => {
-                    if (String(launch.brand).toUpperCase() !== sBrand) return;
-                    
-                    const lNameClean = cleanStr(launch.nama);
-                    const lKoleksiClean = cleanStr(launch.koleksi);
-                    const lPeriode = String(launch.periode).toLowerCase();
-                    const isLaunchRamadhan = lPeriode.includes('ramadhan') || lPeriode.includes('lebaran');
-                    
-                    let isMatch = false;
-                    let currentScore = 0;
-
-                    if (isLaunchRamadhan) {
-                        if (isSarimbitSale) {
-                            const sVarTanpaUkuran = cleanStr(extractRamadhanName(sVarStr)); 
-                            if (sVarTanpaUkuran.includes(lNameClean) || lNameClean.includes(sVarTanpaUkuran)) {
-                                isMatch = true;
-                                currentScore = lNameClean.length + 500;
-                            }
-                        }
-                    } else {
-                        if (!isSarimbitSale) {
-                            if (sNameClean.includes(lNameClean) || lNameClean.includes(sNameClean)) {
-                                isMatch = true;
-                                currentScore = lNameClean.length + 100;
-                            }
-                        }
-                    }
-
-                    // CEK VARIAN WARNA
-                    let lVarRaw = String(launch.variant || '').toLowerCase().trim();
-                    let isSizeOnly = /^[smlxlx\s,]+$/.test(lVarRaw) || lVarRaw === '-' || lVarRaw === '';
-                    
-                    if (isMatch && !isSizeOnly) {
-                        const lVarClean = cleanStr(lVarRaw);
-                        if (sNameClean.includes(lVarClean) || sVarClean.includes(lVarClean)) {
-                            currentScore += 100; 
-                        } else {
-                            currentScore -= 50;  
-                        }
-                    }
-
-                    // CEK KOLEKSI
-                    if (isMatch && lKoleksiClean && sKoleksiClean) {
-                        if (sKoleksiClean.includes(lKoleksiClean) || lKoleksiClean.includes(sKoleksiClean)) {
-                            currentScore += 200;
-                        } else {
-                            currentScore -= 500; // Penalti berat jika beda koleksi
-                        }
-                    }
-
-                    if (isMatch && currentScore > maxScore) {
-                        maxScore = currentScore;
-                        bestMatchId = launch.id;
-                    }
+        async function exportSTRExcel() {
+            if (typeof ExcelJS === 'undefined') { alert('Library Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
+            if (!mvRowsShown.length) { alert('Tidak ada data untuk diexport. Cek filter Pergerakan Barang.'); return; }
+            try {
+                const rows = mvRowsShown, info = _mvFilterInfo(), wb = new ExcelJS.Workbook(); wb.creator = 'Aplikasi ZSSHI'; wb.created = new Date();
+                const withSize = (document.getElementById('sizeModeMovement') || {}).value === 'show';
+                const sizeTxt = (o) => o.sizeRows.map(z => `${z.size}: ${z.sold} jual / ${z.sisa} sisa (${z.str.toFixed(0)}%)`).join('   |   ') || '-';
+                const strV = (o) => o.produksi > 0 ? o.strPct / 100 : '-';
+                const msCols = MV_MILESTONES.flatMap(n => [
+                    { h: `Terjual s/d ${_mvLbl(n)}\n(${n} hari)`, w: 14, t: 'int', hfill: 'FF6D28D9', v: o => o.ms[n] === null ? '-' : o.ms[n] },
+                    { h: `STR ${_mvLbl(n)}`, w: 11, t: 'pct', hfill: 'FF6D28D9', v: o => (o.ms[n] === null || !o.produksi) ? '-' : o.ms[n] / o.produksi, fill: _mvStrFill }
+                ]);
+                _mvAddSheet(wb, {
+                    name: 'STR per Produk', title: 'Laporan Sell-Through Rate (STR) Sejak Launching', info, freezeCols: 5, totalRow: true,
+                    columns: [
+                        { h: 'No', w: 6, t: 'rank', v: (o, i) => i + 1, tot: () => '' },
+                        { h: 'Brand', w: 9, t: 'center', v: o => o.brand }, { h: 'Koleksi', w: 22, t: 'text', v: o => o.koleksi }, { h: 'Periode', w: 12, t: 'center', v: o => o.periode },
+                        { h: 'Nama Produk', w: 30, t: 'text', v: o => o.nama, bold: true },
+                        { h: 'SKU', w: 16, t: 'text', v: o => o.sku || '-' }, { h: 'Kategori', w: 14, t: 'center', v: o => o.kategori || '-' },
+                        { h: 'Variant', w: 16, t: 'text', v: o => o.variant || '-' },
+                        { h: 'Tgl Launching', w: 14, t: 'date', v: o => o.launchIso ? _invToDate(o.launchIso) : '-' },
+                        { h: 'Umur (Hari)', w: 11, t: 'int', v: o => o.age === null ? '-' : o.age },
+                        { h: 'Terjual (pcs)', w: 13, t: 'int', v: o => o.terjual, tot: rs => _xlSum(rs, o => o.terjual) },
+                        { h: 'Sisa Normal', w: 12, t: 'int', v: o => o.sisaNormal, tot: rs => _xlSum(rs, o => o.sisaNormal) },
+                        { h: 'Sisa Minor', w: 12, t: 'int', v: o => o.sisaMinor, tot: rs => _xlSum(rs, o => o.sisaMinor) },
+                        { h: 'Total Sisa', w: 12, t: 'int', v: o => o.sisaTotal, tot: rs => _xlSum(rs, o => o.sisaTotal) },
+                        { h: 'Total Produksi (Est.)', w: 14, t: 'int', v: o => o.produksi, tot: rs => _xlSum(rs, o => o.produksi) },
+                        { h: 'STR', w: 10, t: 'pct', v: strV, fill: _mvStrFill, bold: true, hfill: 'FF047857', tot: rs => { const p = _xlSum(rs, o => o.produksi); return p ? _xlSum(rs, o => o.terjual) / p : 0; } },
+                        ...msCols,
+                        { h: 'Kecepatan (pcs/hari)', w: 13, t: 'dec', v: o => o.velocity > 0 ? o.velocity : '-' },
+                        { h: 'Est. Habis (Hari)', w: 12, t: 'int', v: o => o.estHabis === null ? '-' : o.estHabis },
+                        { h: 'Revenue (Rp)', w: 18, t: 'rp', v: o => o.revenue, tot: rs => _xlSum(rs, o => o.revenue) },
+                        { h: 'Channel Terbanyak', w: 22, t: 'center', v: o => { const c = _mvChannels(o)[0]; return c ? `${c.src} (${(c.qty / o.terjual * 100).toFixed(0)}%)` : '-'; } },
+                        { h: 'Status', w: 14, t: 'center', v: o => _mvStatusMap[o.status][0], fill: _mvStatFill, bold: true },
+                        ...(withSize ? [{ h: 'Rincian Size (Keterangan)', w: 60, t: 'text', v: sizeTxt }] : []),
+                        { h: 'Rekomendasi', w: 46, t: 'text', v: o => o.rekom }
+                    ], rows
                 });
 
-                if (bestMatchId) {
-                    launchStats[bestMatchId].terjual += sQty;
-                    if (!launchStats[bestMatchId].sources[sSize]) launchStats[bestMatchId].sources[sSize] = {};
-                    launchStats[bestMatchId].sources[sSize][sSource] = (launchStats[bestMatchId].sources[sSize][sSource] || 0) + sQty;
-                    
-                    launchStats[bestMatchId].detailedSales.push({
-                        "Tanggal": sale.Tanggal || "-",
-                        "Periode": sale.Periode || "-",
-                        "Nama Customer": sale['Nama Customer'] || "-",
-                        "Source": sSource,
-                        "Nama Baju (Sales)": sale['Nama Baju'] || "-",
-                        "Variant (Sales)": sale['Variant'] || "-",
-                        "Qty": sQty,
-                        "Revenue (Rp)": sale.Revenue || 0
+                if (withSize) {
+                    const sizeList = [];
+                    rows.forEach(o => o.sizeRows.forEach(z => sizeList.push({ o, z })));
+                    _mvAddSheet(wb, {
+                        name: 'STR per Size', title: 'Keterangan Tambahan: STR per Size (per Nama Baju)', info: ['Rincian ini hanya keterangan tambahan. STR utama dihitung per nama baju di sheet "STR per Produk".', `Dibuat: ${new Date().toLocaleString('id-ID')}`], freezeCols: 5, totalRow: true,
+                        columns: [
+                            { h: 'No', w: 6, t: 'rank', v: (x, i) => i + 1, tot: () => '' },
+                            { h: 'Brand', w: 9, t: 'center', v: x => x.o.brand }, { h: 'Koleksi', w: 22, t: 'text', v: x => x.o.koleksi },
+                            { h: 'Nama Produk', w: 30, t: 'text', v: x => x.o.nama, bold: true },
+                            { h: 'Size', w: 10, t: 'center', v: x => x.z.size, bold: true },
+                            { h: 'Terjual (pcs)', w: 13, t: 'int', v: x => x.z.sold, tot: rs => _xlSum(rs, x => x.z.sold) },
+                            { h: 'Sisa Normal', w: 12, t: 'int', v: x => x.z.normal, tot: rs => _xlSum(rs, x => x.z.normal) },
+                            { h: 'Sisa Minor', w: 12, t: 'int', v: x => x.z.minor, tot: rs => _xlSum(rs, x => x.z.minor) },
+                            { h: 'Total Sisa', w: 12, t: 'int', v: x => x.z.sisa, tot: rs => _xlSum(rs, x => x.z.sisa) },
+                            { h: 'Total Produksi (Est.)', w: 14, t: 'int', v: x => x.z.prod, tot: rs => _xlSum(rs, x => x.z.prod) },
+                            { h: 'STR Size', w: 10, t: 'pct', v: x => x.z.str / 100, fill: _mvStrFill, bold: true, hfill: 'FF047857', tot: rs => { const p = _xlSum(rs, x => x.z.prod); return p ? _xlSum(rs, x => x.z.sold) / p : 0; } }
+                        ], rows: sizeList
                     });
                 }
-            });
 
-            // -------------------------------------------------------------
-            // B. ITERASI INVENTORY DATA
-            // -------------------------------------------------------------
-            inventory.forEach(inv => {
-                const invNameStr = String(inv.cleanName || '').toLowerCase();
-                const invVarStr = String(inv.variant || '').toLowerCase();
-                const invKoleksiStr = String(inv.collection || '').toLowerCase();
-                
-                const invNameClean = cleanStr(invNameStr);
-                const invVarClean = cleanStr(invVarStr);
-                const invKoleksiClean = cleanStr(invKoleksiStr);
-
-                const invBrand = String(inv.brand || '').toUpperCase();
-                const invQty = parseInt(inv.onHand) || 0;
-                const invCondition = inv.condition || 'Normal';
-
-                const isSarimbitInv = invNameStr.includes('sarimbit');
-
-                let bestMatchId = null;
-                let maxScore = -1;
-
-                launchingData.forEach(launch => {
-                    if (String(launch.brand).toUpperCase() !== invBrand) return;
-                    
-                    const lNameClean = cleanStr(launch.nama);
-                    const lKoleksiClean = cleanStr(launch.koleksi);
-                    const lPeriode = String(launch.periode).toLowerCase();
-                    const isLaunchRamadhan = lPeriode.includes('ramadhan') || lPeriode.includes('lebaran');
-                    
-                    let isMatch = false;
-                    let currentScore = 0;
-
-                    if (isLaunchRamadhan) {
-                        if (isSarimbitInv) {
-                            const invVarTanpaUkuran = cleanStr(extractRamadhanName(invVarStr)); 
-                            if (invVarTanpaUkuran.includes(lNameClean) || lNameClean.includes(invVarTanpaUkuran)) {
-                                isMatch = true;
-                                currentScore = lNameClean.length + 500;
-                            }
-                        }
-                    } else {
-                        if (!isSarimbitInv) {
-                            if (invNameClean.includes(lNameClean) || lNameClean.includes(invNameClean)) {
-                                isMatch = true;
-                                currentScore = lNameClean.length + 100;
-                            }
-                        }
-                    }
-
-                    // CEK VARIAN WARNA
-                    let lVarRaw = String(launch.variant || '').toLowerCase().trim();
-                    let isSizeOnly = /^[smlxlx\s,]+$/.test(lVarRaw) || lVarRaw === '-' || lVarRaw === '';
-                    
-                    if (isMatch && !isSizeOnly) {
-                        const lVarClean = cleanStr(lVarRaw);
-                        if (invNameClean.includes(lVarClean) || invVarClean.includes(lVarClean)) {
-                            currentScore += 100; 
-                        } else {
-                            currentScore -= 50; 
-                        }
-                    }
-                    
-                    // CEK KOLEKSI
-                    if (isMatch && lKoleksiClean && invKoleksiClean) {
-                        if (invKoleksiClean.includes(lKoleksiClean) || lKoleksiClean.includes(invKoleksiClean)) {
-                            currentScore += 200; 
-                        } else {
-                            currentScore -= 500; 
-                        }
-                    }
-
-                    if (isMatch && currentScore > maxScore) {
-                        maxScore = currentScore;
-                        bestMatchId = launch.id;
-                    }
+                // Sheet khusus STR per channel (bisa difilter: pilih Channel untuk melihat baju yang paling banyak terserap di channel tsb)
+                const chList = [];
+                rows.forEach(o => _mvChannels(o).forEach((c, i) => chList.push({ o, c, rank: i + 1, share: o.terjual > 0 ? c.qty / o.terjual : 0, strC: o.produksi > 0 ? c.qty / o.produksi : 0 })));
+                _mvAddSheet(wb, {
+                    name: 'STR per Channel', title: 'STR per Channel Penjualan (per Nama Baju)', freezeCols: 5, totalRow: true,
+                    info: ['Gunakan filter pada header: pilih Channel lalu urutkan "Terjual (pcs)" atau "% Porsi Channel" dari terbesar untuk melihat baju yang paling banyak terserap di channel tsb.',
+                        'STR Channel = terjual di channel / total produksi (est.), sehingga jumlah STR Channel semua channel pada satu baju = STR baju tsb. "Rank" 1 = channel penyerap terbanyak untuk baju itu.', `Dibuat: ${new Date().toLocaleString('id-ID')}`],
+                    columns: [
+                        { h: 'No', w: 6, t: 'rank', v: (x, i) => i + 1, tot: () => '' },
+                        { h: 'Brand', w: 9, t: 'center', v: x => x.o.brand }, { h: 'Koleksi', w: 22, t: 'text', v: x => x.o.koleksi },
+                        { h: 'Nama Produk', w: 30, t: 'text', v: x => x.o.nama, bold: true },
+                        { h: 'Channel', w: 14, t: 'center', v: x => x.c.src, bold: true },
+                        { h: 'Terjual (pcs)', w: 13, t: 'int', v: x => x.c.qty, tot: rs => _xlSum(rs, x => x.c.qty) },
+                        { h: '% Porsi Channel\n(dari terjual baju)', w: 16, t: 'pct', v: x => x.share, hfill: 'FF6D28D9' },
+                        { h: 'STR Channel', w: 12, t: 'pct', v: x => x.strC, fill: _mvStrFill, bold: true, hfill: 'FF047857' },
+                        { h: 'Rank Channel\n(di baju ini)', w: 13, t: 'center', v: x => x.rank, fill: v => v === 1 ? 'FFD1FAE5' : null },
+                        { h: 'Channel Terbesar?', w: 14, t: 'center', v: x => x.rank === 1 ? 'Ya' : '-', fill: v => v === 'Ya' ? 'FFD1FAE5' : null },
+                        { h: 'Total Terjual Baju', w: 14, t: 'int', v: x => x.o.terjual },
+                        { h: 'Total Sisa Baju', w: 13, t: 'int', v: x => x.o.sisaTotal },
+                        { h: 'STR Baju', w: 10, t: 'pct', v: x => x.o.produksi > 0 ? x.o.strPct / 100 : '-', fill: _mvStrFill },
+                        { h: 'Revenue Baju (Rp)', w: 18, t: 'rp', v: x => x.o.revenue }
+                    ], rows: chList
                 });
 
-                if (bestMatchId) {
-                    let vName = (inv.variant && inv.variant !== '-') ? String(inv.variant).trim() : 'All Size';
-                    if (!launchStats[bestMatchId].variants[vName]) launchStats[bestMatchId].variants[vName] = { normal: 0, minor: 0 };
-                    
-                    if (invCondition === 'Minor') {
-                        launchStats[bestMatchId].sisaMinor += invQty;
-                        launchStats[bestMatchId].variants[vName].minor += invQty;
-                    } else {
-                        launchStats[bestMatchId].sisaNormal += invQty;
-                        launchStats[bestMatchId].variants[vName].normal += invQty;
-                    }
-                }
-            });
+                const g = {};
+                rows.forEach(o => { const k = o.brand + '||' + o.koleksi; (g[k] = g[k] || { brand: o.brand, koleksi: o.koleksi, items: [] }).items.push(o); });
+                const kol = Object.values(g).map(x => {
+                    const it = x.items, sold = _xlSum(it, o => o.terjual), sisa = _xlSum(it, o => o.sisaTotal), prod = sold + sisa;
+                    const m = (n) => { const ok = it.filter(o => o.ms[n] !== null); return { cnt: ok.length, sold: _xlSum(ok, o => o.ms[n]), prod: _xlSum(ok, o => o.produksi) }; };
+                    return { brand: x.brand, koleksi: x.koleksi, cnt: it.length, sold, sisa, prod, str: prod ? sold / prod : '-', fast: it.filter(o => o.status === 'FAST').length, slow: it.filter(o => o.status === 'SLOW').length, rev: _xlSum(it, o => o.revenue), m30: m(30), m90: m(90) };
+                }).sort((a, b) => (typeof b.str === 'number' ? b.str : -1) - (typeof a.str === 'number' ? a.str : -1));
+                _mvAddSheet(wb, {
+                    name: 'Ringkasan Koleksi', title: 'Ringkasan STR per Koleksi', info, freezeCols: 3, totalRow: true,
+                    columns: [
+                        { h: 'Rank', w: 7, t: 'rank', v: (o, i) => i + 1 }, { h: 'Brand', w: 10, t: 'center', v: o => o.brand }, { h: 'Koleksi', w: 28, t: 'text', v: o => o.koleksi, bold: true },
+                        { h: 'Jumlah Produk', w: 12, t: 'int', v: o => o.cnt, tot: rs => _xlSum(rs, o => o.cnt) },
+                        { h: 'Terjual (pcs)', w: 13, t: 'int', v: o => o.sold, tot: rs => _xlSum(rs, o => o.sold) },
+                        { h: 'Sisa Gudang', w: 13, t: 'int', v: o => o.sisa, tot: rs => _xlSum(rs, o => o.sisa) },
+                        { h: 'Total Produksi (Est.)', w: 14, t: 'int', v: o => o.prod, tot: rs => _xlSum(rs, o => o.prod) },
+                        { h: 'STR Koleksi', w: 12, t: 'pct', v: o => o.str, fill: _mvStrFill, bold: true, hfill: 'FF047857', tot: rs => { const p = _xlSum(rs, o => o.prod); return p ? _xlSum(rs, o => o.sold) / p : 0; } },
+                        { h: 'Fast Selling', w: 11, t: 'int', v: o => o.fast, tot: rs => _xlSum(rs, o => o.fast) }, { h: 'Slow Selling', w: 11, t: 'int', v: o => o.slow, tot: rs => _xlSum(rs, o => o.slow) },
+                        { h: 'Produk ≥ 1 Bln', w: 12, t: 'int', hfill: 'FF6D28D9', v: o => o.m30.cnt, tot: rs => _xlSum(rs, o => o.m30.cnt) },
+                        { h: 'Terjual 1 Bln', w: 13, t: 'int', hfill: 'FF6D28D9', v: o => o.m30.cnt ? o.m30.sold : '-', tot: rs => _xlSum(rs, o => o.m30.sold) },
+                        { h: 'STR 1 Bln', w: 11, t: 'pct', hfill: 'FF6D28D9', v: o => o.m30.prod ? o.m30.sold / o.m30.prod : '-', fill: _mvStrFill, tot: rs => { const p = _xlSum(rs, o => o.m30.prod); return p ? _xlSum(rs, o => o.m30.sold) / p : 0; } },
+                        { h: 'Produk ≥ 3 Bln', w: 12, t: 'int', hfill: 'FF6D28D9', v: o => o.m90.cnt, tot: rs => _xlSum(rs, o => o.m90.cnt) },
+                        { h: 'Terjual 3 Bln', w: 13, t: 'int', hfill: 'FF6D28D9', v: o => o.m90.cnt ? o.m90.sold : '-', tot: rs => _xlSum(rs, o => o.m90.sold) },
+                        { h: 'STR 3 Bln', w: 11, t: 'pct', hfill: 'FF6D28D9', v: o => o.m90.prod ? o.m90.sold / o.m90.prod : '-', fill: _mvStrFill, tot: rs => { const p = _xlSum(rs, o => o.m90.prod); return p ? _xlSum(rs, o => o.m90.sold) / p : 0; } },
+                        { h: 'Revenue (Rp)', w: 18, t: 'rp', v: o => o.rev, tot: rs => _xlSum(rs, o => o.rev) }
+                    ], rows: kol
+                });
 
-            let filteredLaunch = launchingData.filter(c => (c.nama||'').toLowerCase().includes(search) || (c.koleksi||'').toLowerCase().includes(search) || (c.variant||'').toLowerCase().includes(search));
-            
-            if (filterPeriode !== 'ALL') filteredLaunch = filteredLaunch.filter(c => (c.periode || 'Reguler') === filterPeriode);
-            if (filterBrand !== 'ALL') filteredLaunch = filteredLaunch.filter(c => (c.brand || 'No Brand') === filterBrand);
-            if (filterKoleksi !== 'ALL') filteredLaunch = filteredLaunch.filter(c => (c.koleksi || 'Others') === filterKoleksi);
+                _mvAddSheet(wb, {
+                    name: 'Keterangan', title: 'Keterangan Istilah & Cara Baca', info: [`Dibuat: ${new Date().toLocaleString('id-ID')}`], totalRow: false,
+                    columns: [{ h: 'Istilah', w: 26, t: 'text', v: o => o[0], bold: true }, { h: 'Penjelasan', w: 120, t: 'text', v: o => o[1] }],
+                    rows: [
+                        ['STR (Sell-Through Rate)', 'Terjual / (Terjual + Sisa Gudang) x 100%. Semakin tinggi berarti stok semakin cepat habis terjual.'],
+                        ['Total Produksi (Est.)', 'Terjual + Sisa Gudang saat ini (stok awal diperkirakan dari penjumlahan ini karena data stok awal tidak disimpan).'],
+                        ['Milestone 1/2/3/4/6 Bln', 'Total terjual kumulatif sejak tanggal launching sampai hari ke-30/60/90/120/180. Tanda "-" = produk belum mencapai umur tersebut.'],
+                        ['STR Milestone', 'Terjual kumulatif s/d milestone dibagi Total Produksi (Est.). Cocok untuk membandingkan kecepatan jual antar produk pada umur yang sama.'],
+                        ['Kecepatan (pcs/hari)', 'Total terjual dibagi umur produk sejak launching (hari).'],
+                        ['Est. Habis (Hari)', 'Sisa gudang dibagi kecepatan jual. Hanya perkiraan kasar jika laju penjualan tetap.'],
+                        ['Fast Selling', 'STR >= 80% ATAU umur produk <= 30 hari (masa toleransi).'],
+                        ['Slow Selling', 'Umur produk > 30 hari DAN STR < 80%.'],
+                        ['Warna STR', 'Hijau: >= 80%   |   Kuning: 50% - 79,9%   |   Merah: < 50%.'],
+                        ['STR per Channel', 'Sheet "STR per Channel": satu baris = satu baju di satu channel (Tiktok/Shopee/Web, dst). Filter kolom Channel untuk melihat penyerapan terbanyak; Rank 1 = channel penyerap terbesar baju tsb. Kolom "Channel Terbanyak" di sheet utama merangkum hal yang sama.'],
+                        ['Per Nama Baju', 'Satu baris STR = satu nama baju. Semua warna, size, dan stok Minor dengan nama yang sama digabung. Tgl launching diambil dari baris produk utama.'],
+                        ['Rincian Size', 'Keterangan tambahan (opsional, pilih "Rincian Size: Tampilkan" sebelum download). STR size = terjual size tsb / (terjual + sisa size tsb).'],
+                        ['Catatan data', 'Penjualan sebelum tanggal launching tetap dihitung pada milestone (hari <= N). Pencocokan sales/inventory ke produk launching berdasarkan nama, varian, dan koleksi.']
+                    ]
+                });
+                await _mvDownload(wb, `STR_Launching_${_invTodayIso()}.xlsx`);
+            } catch (e) { console.error('Export STR error:', e); alert('Gagal membuat file Excel: ' + e.message); }
+        }
 
-            let html = '';
-            filteredLaunch.forEach(launch => {
-                const stats = launchStats[launch.id];
-                const totalTerjual = stats.terjual;
-                const sisaNormal = stats.sisaNormal;
-                const sisaMinor = stats.sisaMinor;
-                const sisaTotal = sisaNormal + sisaMinor;
-
-                let daysElapsedText = '<span class="text-[9px] text-slate-400 italic">Belum Diatur</span>'; 
-                let velocityText = '';
-                let diffDays = -1;
-                
-                if (launch.launching_date) {
-                    const launchDate = new Date(launch.launching_date); const today = new Date(); launchDate.setHours(0,0,0,0); today.setHours(0,0,0,0);
-                    diffDays = Math.ceil((today - launchDate) / (1000 * 60 * 60 * 24)); 
-                    if (diffDays >= 0) {
-                        const hariTeks = diffDays === 0 ? 'Baru Hari Ini' : `Berjalan ${diffDays} Hari`;
-                        daysElapsedText = `<span class="text-[9px] font-extrabold text-indigo-500 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">${hariTeks}</span>`;
-                        if (diffDays > 0 && totalTerjual > 0) { 
-                            const vel = (totalTerjual / diffDays).toFixed(1); 
-                            velocityText = `<div class="text-[10px] text-emerald-500 font-bold mt-1.5 tracking-tight"><i class="fas fa-tachometer-alt mr-1"></i>${vel} <span class="text-[8px] font-normal text-emerald-400">pcs/hari</span></div>`; 
-                        }
-                    } else { 
-                        daysElapsedText = `<span class="text-[9px] font-bold text-amber-500 bg-amber-50 px-2 py-0.5 rounded border border-amber-100">Rilis ${Math.abs(diffDays)} Hari Lagi</span>`; 
-                    }
-                }
-
-                const totalProduksi = totalTerjual + sisaTotal; 
-                let strPercentage = totalProduksi > 0 ? (totalTerjual / totalProduksi) * 100 : 0;
-                let statusBadge = totalProduksi === 0 ? '<span class="bg-slate-100 text-slate-500 px-2 py-1 rounded-md text-[10px] font-bold uppercase">No Data</span>' : (diffDays > 30 && strPercentage < 80 ? '<span class="bg-rose-100 text-rose-700 px-2 py-1 rounded-md text-[10px] font-black uppercase border border-rose-200 shadow-sm">Slow Selling</span>' : '<span class="bg-emerald-100 text-emerald-700 px-2 py-1 rounded-md text-[10px] font-black uppercase border border-emerald-200 shadow-sm">Fast Selling</span>');
-
-                let breakdownEncoded = encodeURIComponent(JSON.stringify(stats.sources));
-                let variantBreakdownEncoded = encodeURIComponent(JSON.stringify(stats.variants));
-                let detailedSalesEncoded = encodeURIComponent(JSON.stringify(stats.detailedSales));
-                
-                let safeName = String(launch.nama).replace(/'/g, "\\'");
-                
-                let sisaGudangHtml = `<div class="font-black text-amber-600 cursor-pointer hover:underline" onclick="showStockDetail('${safeName}', ${sisaNormal}, ${sisaMinor}, '${variantBreakdownEncoded}')" title="Klik untuk rincian varian">${sisaTotal.toLocaleString('id-ID')} <span class="text-[9px] font-normal text-amber-400">pcs</span></div>`;
-
-                let isSpecialPeriod = String(launch.periode).toLowerCase().includes('ramadhan') || String(launch.periode).toLowerCase().includes('lebaran');
-                let displayVar = (launch.variant && launch.variant.length > 2 && launch.variant !== '-') ? `<div class="text-[9px] text-indigo-500 font-bold mt-1"><i class="fas fa-tag mr-1"></i>${launch.variant}</div>` : '';
-
-                let downloadBtn = `<button onclick="exportDetailPenjualan('${safeName}', '${detailedSalesEncoded}')" class="mt-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 text-[10px] font-bold px-3 py-1.5 rounded-lg border border-emerald-200 transition-colors w-full shadow-sm"><i class="fas fa-file-excel mr-1"></i> Detail Excel</button>`;
-
-                html += `<tr class="hover:bg-slate-50 transition-colors">
-                    <td class="p-4 cursor-pointer group" onclick="showBreakdown('${safeName}', '${breakdownEncoded}')">
-                        <div class="flex items-center gap-3">
-                            <img src="${launch.foto}" class="w-10 h-10 object-cover rounded-lg shadow-sm border border-slate-200">
-                            <div>
-                                <div class="font-bold text-slate-700 text-xs">${launch.nama}</div>
-                                <div class="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">${launch.brand} - ${launch.koleksi} <span class="text-indigo-500 ml-0.5 font-black border border-indigo-100 bg-indigo-50 px-1 py-0.5 rounded">${launch.periode || 'Reguler'}</span></div>
-                                ${displayVar}
-                            </div>
-                        </div>
-                    </td>
-                    <td class="p-4 text-center"><div class="text-xs font-bold text-slate-600 mb-1.5">${launch.launching_date || '-'}</div>${daysElapsedText}</td>
-                    <td class="p-4 text-right"><div class="font-black text-emerald-600 text-sm cursor-pointer hover:underline" onclick="showBreakdown('${safeName}', '${breakdownEncoded}')">${totalTerjual.toLocaleString('id-ID')} <span class="text-[9px] font-normal text-emerald-400">pcs</span></div>${velocityText}</td>
-                    <td class="p-4 text-right">${sisaGudangHtml}</td>
-                    <td class="p-4 text-center"><div class="flex flex-col items-center gap-1"><span class="font-black text-indigo-600 text-sm">${strPercentage.toFixed(1)}%</span><div class="w-full bg-slate-100 rounded-full h-1.5 max-w-[80px]"><div class="bg-indigo-500 h-1.5 rounded-full" style="width: ${strPercentage}%"></div></div></div></td>
-                    <td class="p-4 text-center"><div class="flex flex-col gap-1 items-center">${statusBadge} ${downloadBtn}</div></td>
-                </tr>`;
-            });
-            tbody.innerHTML = html;
+        async function exportDetailPenjualan(id) {
+            if (typeof ExcelJS === 'undefined') { alert('Library Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
+            const r = mvRowsById[id]; if (!r) return;
+            const list = [...r.stats.detailedSales].sort((a, b) => String(a.Tanggal).localeCompare(String(b.Tanggal)));
+            if (!list.length) { alert('Belum ada penjualan yang cocok untuk produk ini.'); return; }
+            try {
+                const wb = new ExcelJS.Workbook(); wb.creator = 'Aplikasi ZSSHI'; wb.created = new Date();
+                _mvAddSheet(wb, {
+                    name: 'Detail Penjualan', title: `Detail Penjualan - ${r.nama}`, totalRow: true,
+                    info: [`${r.brand} | ${r.koleksi} | ${r.periode}   |   Launching: ${r.launchIso ? _invFmtDate(r.launchIso) : '-'}   |   STR: ${r.strPct.toFixed(1)}%`, `Dibuat: ${new Date().toLocaleString('id-ID')}`],
+                    columns: [
+                        { h: 'No', w: 6, t: 'rank', v: (o, i) => i + 1 }, { h: 'Tanggal', w: 14, t: 'center', v: o => o.Tanggal }, { h: 'Periode', w: 14, t: 'center', v: o => o.Periode },
+                        { h: 'Nama Customer', w: 26, t: 'text', v: o => o["Nama Customer"] }, { h: 'Source', w: 14, t: 'center', v: o => o.Source },
+                        { h: 'Nama Baju (Sales)', w: 30, t: 'text', v: o => o["Nama Baju (Sales)"] }, { h: 'Variant (Sales)', w: 22, t: 'text', v: o => o["Variant (Sales)"] },
+                        { h: 'Qty', w: 9, t: 'int', v: o => o.Qty, tot: rs => _xlSum(rs, o => o.Qty) }, { h: 'Revenue (Rp)', w: 18, t: 'rp', v: o => o["Revenue (Rp)"], tot: rs => _xlSum(rs, o => parseFloat(o["Revenue (Rp)"]) || 0) }
+                    ], rows: list
+                });
+                await _mvDownload(wb, `Detail_Penjualan_${String(r.nama).replace(/[^A-Za-z0-9]+/g, '_').slice(0, 40)}_${_invTodayIso()}.xlsx`);
+            } catch (e) { console.error(e); alert('Gagal membuat file Excel: ' + e.message); }
         }
 
     </script>
