@@ -67,6 +67,34 @@
         .delay-400 { animation-delay: 0.4s; }
         .hide-scrollbar::-webkit-scrollbar { display: none; }
         .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* ===== Tabel lebar: geser mulus, header tetap terlihat, kolom pertama menempel ===== */
+        .tbl-pan { overflow: auto; max-height: calc(100vh - 130px); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-behavior: auto; position: relative; }
+        .tbl-pan.h-pan-on { cursor: grab; }
+        .tbl-pan.h-pan-drag { cursor: grabbing; user-select: none; }
+        .tbl-pan thead th { position: sticky; top: 0; z-index: 20; background-color: #f8fafc; box-shadow: inset 0 -1px 0 #e2e8f0; }
+        .tbl-pan thead th.bg-emerald-50\/50 { background-color: #f2fcf8; }
+        .tbl-pan thead th.bg-amber-50\/50 { background-color: #fcfbf4; }
+        .tbl-pan thead th.bg-indigo-50\/50 { background-color: #f3f6fe; }
+        .tbl-pan thead th.bg-purple-50\/50 { background-color: #f9f8fe; }
+        .tbl-pan thead th.bg-pink-50\/50 { background-color: #fbf6fa; }
+        .tbl-pan.stk1 thead th:first-child { left: 0; z-index: 30; }
+        .tbl-pan.stk1 tbody td:first-child:not([colspan]) { position: sticky; left: 0; z-index: 15; background: #fff; box-shadow: 2px 0 0 #eef2f7; }
+        .th-sort { cursor: pointer; user-select: none; }
+        .th-sort:hover { color: #4f46e5; }
+        .th-sort .si { margin-left: 4px; font-size: 9px; opacity: .35; }
+        .th-sort.sorted { color: #4f46e5; }
+        .th-sort.sorted .si { opacity: 1; }
+        .pan-bar { display: none; align-items: center; gap: 8px; padding: 6px 10px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
+        .pan-bar.on { display: flex; }
+        .pan-hint { font-size: 11px; font-weight: 700; color: #64748b; white-space: nowrap; }
+        .pan-top { flex: 1; overflow-x: scroll; overflow-y: hidden; height: 14px; min-width: 60px; }
+        .pan-top::-webkit-scrollbar { height: 12px; }
+        .pan-top::-webkit-scrollbar-thumb { background: #818cf8; border-radius: 10px; }
+        .pan-top::-webkit-scrollbar-track { background: #e0e7ff; border-radius: 10px; }
+        .pan-spacer { height: 1px; }
+        .pan-btn { width: 30px; height: 26px; border-radius: 8px; border: 1px solid #c7d2fe; background: #fff; color: #4f46e5; font-weight: 900; cursor: pointer; flex: none; }
+        .pan-btn:hover { background: #eef2ff; }
+        @media (max-width: 640px) { .pan-hint { display: none; } }
     </style>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
@@ -469,28 +497,32 @@
                                 <button id="lcDelSelBtn" onclick="lcDeleteSelected()" disabled class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-3 py-2 rounded-xl text-xs font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"><i class="fas fa-trash-alt"></i> Hapus Terpilih</button>
                                 <button onclick="lcDeleteAll()" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-2 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center gap-1.5"><i class="fas fa-exclamation-triangle"></i> Hapus Semua</button>
                             </div>
+                            <select id="sortLaunching" onchange="lcSortChange()" class="pl-3 pr-8 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-white font-bold text-slate-600 cursor-pointer">
+                                <option value="">Urutan: Terbaru Input</option>
+                                <option value="launch:asc">Tgl Launching: Terawal</option>
+                                <option value="launch:desc">Tgl Launching: Terakhir</option>
+                                <option value="kirim:asc">Estimasi Kirim: Terawal</option>
+                                <option value="kirim:desc">Estimasi Kirim: Terakhir</option>
+                                <option value="nama:asc">Nama Produk: A - Z</option>
+                                <option value="nama:desc">Nama Produk: Z - A</option>
+                                <option value="brand:asc">Brand: A - Z</option>
+                                <option value="brand:desc">Brand: Z - A</option>
+                            </select>
                             <input type="text" id="searchLaunching" onkeyup="renderBajuLaunching()" placeholder="Cari Baju / Koleksi..." class="pl-4 pr-10 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm">
                         </div>
                     </div>
-                    <div class="bg-slate-100/50 p-2 flex justify-between items-center border-b border-slate-100">
-                        <span class="text-[11px] text-slate-500 font-bold ml-3"><i class="fas fa-arrows-alt-h mr-1 text-indigo-400"></i> Geser Tabel Kanan/Kiri</span>
-                        <div class="flex gap-2 mr-2">
-                            <button onclick="document.getElementById('launchingTableWrapper').scrollBy({left: -300, behavior: 'smooth'})" class="bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-sm hover:bg-indigo-50 text-indigo-600 transition-colors"><i class="fas fa-chevron-left"></i></button>
-                            <button onclick="document.getElementById('launchingTableWrapper').scrollBy({left: 300, behavior: 'smooth'})" class="bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-sm hover:bg-indigo-50 text-indigo-600 transition-colors"><i class="fas fa-chevron-right"></i></button>
-                        </div>
-                    </div>
-                    <div id="launchingTableWrapper" class="overflow-x-auto hide-scrollbar scroll-smooth">
+                    <div id="launchingTableWrapper" class="tbl-pan">
                         <table class="w-full text-left whitespace-nowrap min-w-[1000px]">
                             <thead class="bg-slate-50 text-slate-400 text-[10px] uppercase font-black border-b tracking-widest">
                                 <tr>
                                     <th id="lcSelTh" class="hidden p-4 text-center w-10"><input type="checkbox" id="lcSelAll" onchange="lcToggleAll(this.checked)" title="Pilih semua yang tampil" class="w-4 h-4 accent-rose-500 cursor-pointer"></th>
                                     <th class="p-4 text-center w-24">Foto</th>
-                                    <th class="p-4">Brand</th>
-                                    <th class="p-4">Nama Produk / Koleksi</th>
+                                    <th class="p-4 th-sort" data-lcsort="brand" onclick="lcHeaderSort('brand')" title="Urutkan Brand A-Z / Z-A">Brand<i class="fas fa-sort si"></i></th>
+                                    <th class="p-4 th-sort" data-lcsort="nama" onclick="lcHeaderSort('nama')" title="Urutkan Nama A-Z / Z-A">Nama Produk / Koleksi<i class="fas fa-sort si"></i></th>
                                     <th class="p-4">Spesifikasi</th>
-                                    <th class="p-4 text-center bg-indigo-50/50">Sales (Launch & Platform)</th>
-                                    <th class="p-4 text-center bg-emerald-50/50">Gudang (Estimasi Kirim)</th>
-                                    <th class="p-4 text-center bg-pink-50/50">Marketing (Materi & Foto)</th>
+                                    <th class="p-4 text-center bg-indigo-50/50 th-sort" data-lcsort="launch" onclick="lcHeaderSort('launch')" title="Urutkan tanggal launching dari yang awal / terakhir">Sales (Launch &amp; Platform)<i class="fas fa-sort si"></i></th>
+                                    <th class="p-4 text-center bg-emerald-50/50 th-sort" data-lcsort="kirim" onclick="lcHeaderSort('kirim')" title="Urutkan estimasi kirim dari yang awal / terakhir">Gudang (Estimasi Kirim)<i class="fas fa-sort si"></i></th>
+                                    <th class="p-4 text-center bg-pink-50/50">Marketing (Materi &amp; Foto)</th>
                                     <th class="p-4 text-center">Aksi</th>
                                 </tr>
                             </thead>
@@ -529,12 +561,18 @@
                         </select>
                         <select id="sortMovement" onchange="renderMovementApp()" class="pl-4 pr-8 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-white font-bold text-slate-600 cursor-pointer">
                             <option value="default">Urutan: Terbaru Input</option>
-                            <option value="str_desc">STR Tertinggi</option>
-                            <option value="str_asc">STR Terendah</option>
-                            <option value="sold_desc">Terjual Terbanyak</option>
-                            <option value="vel_desc">Kecepatan Tertinggi</option>
-                            <option value="age_desc">Launching Terlama</option>
-                            <option value="launch_desc">Launching Terbaru</option>
+                            <option value="str_desc">STR: Tertinggi</option>
+                            <option value="str_asc">STR: Terendah</option>
+                            <option value="sold_desc">Terjual: Terbanyak</option>
+                            <option value="sold_asc">Terjual: Tersedikit</option>
+                            <option value="sisa_desc">Sisa Gudang: Terbanyak</option>
+                            <option value="sisa_asc">Sisa Gudang: Tersedikit</option>
+                            <option value="vel_desc">Kecepatan: Tertinggi</option>
+                            <option value="vel_asc">Kecepatan: Terendah</option>
+                            <option value="age_desc">Tgl Launching: Terawal</option>
+                            <option value="launch_desc">Tgl Launching: Terakhir</option>
+                            <option value="name_asc">Nama Produk: A - Z</option>
+                            <option value="name_desc">Nama Produk: Z - A</option>
                         </select>
                         <select id="sizeModeMovement" onchange="renderMovementApp()" title="Rincian size hanya keterangan tambahan. STR utama dihitung per nama baju." class="pl-4 pr-8 py-2 border border-slate-200 rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm bg-white font-bold text-slate-600 cursor-pointer">
                             <option value="off">Rincian Size: Sembunyikan</option>
@@ -575,17 +613,17 @@
                 <div id="mitraPanel" class="hidden bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden animate-enter"></div>
 
                 <div id="movementProductWrap" class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden animate-enter delay-200">
-                    <div class="overflow-x-auto">
+                    <div id="movementTableWrapper" class="tbl-pan stk1">
                         <table class="w-full text-left whitespace-nowrap min-w-[1250px]">
                             <thead class="bg-slate-50 text-slate-400 text-[10px] uppercase font-black border-b tracking-widest">
                                 <tr>
-                                    <th class="p-4 text-center">Produk Launching</th>
-                                    <th class="p-4 text-center">Tgl Launching / Rilis</th>
-                                    <th class="p-4 text-right bg-emerald-50/50 text-emerald-600">Terjual (Sales)</th>
-                                    <th class="p-4 text-right bg-amber-50/50 text-amber-600">Sisa (Gudang)</th>
-                                    <th class="p-4 text-center bg-indigo-50/50 text-indigo-600">Sell-Through Rate</th>
+                                    <th class="p-4 text-center th-sort" data-mvsort="name" onclick="mvHeaderSort('name')" title="Urutkan Nama A-Z / Z-A">Produk Launching<i class="fas fa-sort si"></i></th>
+                                    <th class="p-4 text-center th-sort" data-mvsort="date" onclick="mvHeaderSort('date')" title="Urutkan tanggal dari yang awal / terakhir">Tgl Launching / Rilis<i class="fas fa-sort si"></i></th>
+                                    <th class="p-4 text-right bg-emerald-50/50 text-emerald-600 th-sort" data-mvsort="sold" onclick="mvHeaderSort('sold')" title="Urutkan terjual tertinggi / terendah">Terjual (Sales)<i class="fas fa-sort si"></i></th>
+                                    <th class="p-4 text-right bg-amber-50/50 text-amber-600 th-sort" data-mvsort="sisa" onclick="mvHeaderSort('sisa')" title="Urutkan sisa gudang tertinggi / terendah">Sisa (Gudang)<i class="fas fa-sort si"></i></th>
+                                    <th class="p-4 text-center bg-indigo-50/50 text-indigo-600 th-sort" data-mvsort="str" onclick="mvHeaderSort('str')" title="Urutkan STR tertinggi / terendah">Sell-Through Rate<i class="fas fa-sort si"></i></th>
                                     <th class="p-4 text-center bg-purple-50/50 text-purple-600">Terjual Sejak Launching (Kumulatif)</th>
-                                    <th class="p-4 text-center">Kecepatan</th>
+                                    <th class="p-4 text-center th-sort" data-mvsort="vel" onclick="mvHeaderSort('vel')" title="Urutkan kecepatan tertinggi / terendah">Kecepatan<i class="fas fa-sort si"></i></th>
                                     <th class="p-4 text-center">Status & Aksi</th>
                                 </tr>
                             </thead>
@@ -3030,9 +3068,40 @@
         function openMarketingModal(id, viewOnly = false) { const item = launchingData.find(x => x.id === id); document.getElementById('mkId').value = id; document.getElementById('mkDesc').value = item.marketing_desc || ''; document.getElementById('mkDesc').disabled = viewOnly; document.getElementById('mkSaveBtn').style.display = viewOnly ? 'none' : 'block'; document.getElementById('marketingModal').classList.remove('hidden'); }
         function saveMarketingDesc() { const id = document.getElementById('mkId').value; const desc = document.getElementById('mkDesc').value.trim(); db.collection('launching_clothes').doc(id).update({ marketing_desc: desc, marketing_desc_by: currentUser.username }).then(() => { document.getElementById('marketingModal').classList.add('hidden'); }); }
 
+        // ===== SORT JADWAL LAUNCHING =====
+        let lcSort = { k: '', d: 'asc' };
+        function _lcSortKeyVal(c, k) {
+            if (k === 'launch') { const d = parseAnyDate(c.launching_date); return d ? d + ' ' + (String(c.launching_time || '').trim() || '00:00') : null; }
+            if (k === 'kirim') return parseAnyDate(c.kirim) || null;
+            if (k === 'brand') return String(c.brand || '').toLowerCase() || null;
+            return String(c.nama || '').toLowerCase() || null;
+        }
+        function lcApplySort(list) {
+            if (!lcSort.k) return list;
+            const dir = lcSort.d === 'desc' ? -1 : 1, k = lcSort.k;
+            return [...list].sort((a, b) => {
+                const x = _lcSortKeyVal(a, k), y = _lcSortKeyVal(b, k);
+                if (x === null && y === null) return 0; if (x === null) return 1; if (y === null) return -1;   // data kosong selalu di bawah
+                return (x < y ? -1 : x > y ? 1 : 0) * dir;
+            });
+        }
+        function lcSortChange() { const v = (document.getElementById('sortLaunching') || {}).value || ''; const [k, d] = v.split(':'); lcSort = { k: k || '', d: d || 'asc' }; renderBajuLaunching(); }
+        function lcHeaderSort(k) {
+            if (lcSort.k === k) lcSort.d = lcSort.d === 'asc' ? 'desc' : 'asc'; else lcSort = { k, d: 'asc' };
+            renderBajuLaunching();
+        }
+        function lcUpdateSortUi() {
+            const sel = document.getElementById('sortLaunching'); if (sel) sel.value = lcSort.k ? lcSort.k + ':' + lcSort.d : '';
+            document.querySelectorAll('[data-lcsort]').forEach(th => {
+                const on = th.dataset.lcsort === lcSort.k, i = th.querySelector('.si');
+                th.classList.toggle('sorted', on); if (i) i.className = 'fas si ' + (on ? (lcSort.d === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort');
+            });
+        }
+
         function renderBajuLaunching() {
             const tbody = document.getElementById('launchingTableBody'); const search = document.getElementById('searchLaunching').value.toLowerCase();
             let filtered = launchingData.filter(c => (c.nama||'').toLowerCase().includes(search) || (c.koleksi||'').toLowerCase().includes(search));
+            filtered = lcApplySort(filtered); lcUpdateSortUi();
             lcVisibleIds = filtered.map(c => c.id); const _liveIds = new Set(launchingData.map(c => c.id)); [...lcSelected].forEach(id => { if (!_liveIds.has(id)) lcSelected.delete(id); }); lcUpdateSelUi();
             if(filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="8" class="p-10 text-center text-slate-400 font-medium italic">Tidak ada jadwal ditemukan...</td></tr>`; return; }
 
@@ -3275,12 +3344,27 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
             return mvRowsAll;
         }
 
+        // Klik header kolom = ganti pilihan di dropdown "Urutan" (dua arah: klik lagi untuk membalik)
+        const MV_HEAD_SORT = { name: ['name_asc', 'name_desc'], date: ['age_desc', 'launch_desc'], sold: ['sold_desc', 'sold_asc'], sisa: ['sisa_desc', 'sisa_asc'], str: ['str_desc', 'str_asc'], vel: ['vel_desc', 'vel_asc'] };
+        const MV_ICON_UP = new Set(['name_asc', 'age_desc', 'sold_asc', 'sisa_asc', 'str_asc', 'vel_asc']);   // naik / terawal / A-Z
+        function mvHeaderSort(k) {
+            const sel = document.getElementById('sortMovement'), pair = MV_HEAD_SORT[k]; if (!sel || !pair) return;
+            sel.value = sel.value === pair[0] ? pair[1] : pair[0];
+            renderMovementApp();
+        }
+        function mvUpdateSortUi() {
+            const cur = (document.getElementById('sortMovement') || {}).value;
+            document.querySelectorAll('[data-mvsort]').forEach(th => {
+                const pair = MV_HEAD_SORT[th.dataset.mvsort], on = pair && pair.includes(cur), i = th.querySelector('.si');
+                th.classList.toggle('sorted', !!on); if (i) i.className = 'fas si ' + (on ? (MV_ICON_UP.has(cur) ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort');
+            });
+        }
         function mvApplyFilters(rows) {
             const g = (id, d) => { const e = document.getElementById(id); return e ? e.value : d; };
             const search = g('searchMovement', '').toLowerCase(), fP = g('filterPeriodeMovement', 'ALL'), fB = g('filterBrandMovement', 'ALL'), fK = g('filterKoleksiMovement', 'ALL'), fS = g('filterStatusMovement', 'ALL'), sort = g('sortMovement', 'default');
             let out = rows.filter(r => (r.nama.toLowerCase().includes(search) || r.koleksi.toLowerCase().includes(search) || r.variant.toLowerCase().includes(search))
                 && (fP === 'ALL' || r.periode === fP) && (fB === 'ALL' || r.brand === fB) && (fK === 'ALL' || r.koleksi === fK) && (fS === 'ALL' || r.status === fS));
-            const cmp = { str_desc: (a, b) => b.strPct - a.strPct, str_asc: (a, b) => a.strPct - b.strPct, sold_desc: (a, b) => b.terjual - a.terjual, vel_desc: (a, b) => b.velocity - a.velocity, age_desc: (a, b) => (b.age ?? -1e9) - (a.age ?? -1e9), launch_desc: (a, b) => (a.age ?? 1e9) - (b.age ?? 1e9) }[sort];
+            const cmp = { str_desc: (a, b) => b.strPct - a.strPct, str_asc: (a, b) => a.strPct - b.strPct, sold_desc: (a, b) => b.terjual - a.terjual, sold_asc: (a, b) => a.terjual - b.terjual, sisa_desc: (a, b) => b.sisaTotal - a.sisaTotal, sisa_asc: (a, b) => a.sisaTotal - b.sisaTotal, vel_desc: (a, b) => b.velocity - a.velocity, vel_asc: (a, b) => a.velocity - b.velocity, name_asc: (a, b) => a.nama.localeCompare(b.nama), name_desc: (a, b) => b.nama.localeCompare(a.nama), age_desc: (a, b) => (b.age ?? -1e9) - (a.age ?? -1e9), launch_desc: (a, b) => (a.age ?? 1e9) - (b.age ?? 1e9) }[sort];
             if (cmp) out = [...out].sort(cmp);
             return out;
         }
@@ -3498,6 +3582,28 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
             reader.readAsArrayBuffer(file);
         }
 
+        // ===== SORT TABEL MITRA (klik header: pertama = tertinggi/A-Z, kedua = kebalikannya, ketiga = urutan awal) =====
+        const mtSort = { all: { k: '', d: 'desc' }, det: { k: '', d: 'desc' } };
+        function mtSortBy(scope, k, isText) {
+            const st = mtSort[scope], pan = document.querySelector('#mitraPanel .tbl-pan'), sx = pan ? pan.scrollLeft : 0, sy = pan ? pan.scrollTop : 0;
+            const first = isText ? 'asc' : 'desc';
+            if (st.k !== k) { st.k = k; st.d = first; } else if (st.d === first) st.d = first === 'asc' ? 'desc' : 'asc'; else st.k = '';
+            renderMovementApp();
+            const np = document.querySelector('#mitraPanel .tbl-pan'); if (np) { np.scrollLeft = sx; np.scrollTop = sy; }
+        }
+        function mtApplySort(list, scope, acc) {
+            const st = mtSort[scope]; if (!st.k || !acc[st.k]) return list;
+            const dir = st.d === 'desc' ? -1 : 1, f = acc[st.k];
+            return [...list].sort((a, b) => {
+                let x = f(a), y = f(b);
+                const nx = x === null || x === undefined || x === '', ny = y === null || y === undefined || y === '';
+                if (nx && ny) return 0; if (nx) return 1; if (ny) return -1;   // kosong selalu di bawah
+                if (typeof x === 'string') return x.localeCompare(y) * dir;
+                return (x - y) * dir;
+            });
+        }
+        const _mtTh = (scope, c) => { const st = mtSort[scope], on = c[3] && st.k === c[3]; return `<th class="p-4 ${c[1]}${c[3] ? ' th-sort' + (on ? ' sorted' : '') : ''}"${c[3] ? ` onclick="mtSortBy('${scope}','${c[3]}',${c[4] ? 'true' : 'false'})" title="Klik untuk mengurutkan (tertinggi / terendah)"` : ''}>${c[0]}${c[3] ? `<i class="fas si ${on ? (st.d === 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort'}"></i>` : ''}</th>`; };
+
         function renderMitraView(rows) {
             const panel = document.getElementById('mitraPanel'), kpi = document.getElementById('movementKpis'); if (!panel) return;
             const sel = (document.getElementById('filterMitraMovement') || {}).value || 'ALL';
@@ -3514,13 +3620,15 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
                 card('STR Mitra', (qM + sM > 0 ? (qM / (qM + sM) * 100).toFixed(1) + '%' : '-'), 'terjual / (terjual + sisa gudang mitra)', 'border-indigo-100 text-indigo-700') +
                 card('Belum Dipetakan', unmapped.toLocaleString('id-ID'), 'mitra tanpa gudang', unmapped ? 'border-rose-200 text-rose-600' : 'border-slate-200 text-slate-500');
             const toolbar = `<div class="px-5 py-3 border-b border-slate-100 flex items-center justify-between gap-3 flex-wrap bg-slate-50/60"><div class="text-[11px] font-bold ${!hasWh ? 'text-rose-600' : unmapped ? 'text-amber-600' : 'text-slate-500'}">${!hasWh ? '⚠️ Data inventory belum berisi stok per gudang. Import ulang file CSV inventory agar STR Mitra bisa dihitung.' : unmapped ? `⚠️ ${unmapped} mitra belum dipetakan ke gudang, STR Mitra tampil "-".` : 'STR Mitra = terjual di mitra ÷ (terjual + sisa stok gudang mitra tsb)'}</div><button onclick="openMitraMapModal()" class="bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm"><i class="fas fa-link mr-1"></i>Atur Gudang Mitra</button></div>`;
-            const head = (cols) => `<thead class="bg-slate-50 text-slate-400 text-[10px] uppercase font-black border-b tracking-widest"><tr>${cols.map(c => `<th class="p-4 ${c[1]}">${c[0]}</th>`).join('')}</tr></thead>`;
+            const head = (cols, scope) => `<thead class="bg-slate-50 text-slate-400 text-[10px] uppercase font-black border-b tracking-widest"><tr>${cols.map(c => _mtTh(scope, c)).join('')}</tr></thead>`;
             if (!list.length) { panel.innerHTML = toolbar + '<div class="p-10 text-center text-slate-400 font-medium italic">Belum ada penjualan Mitra / Reseller yang cocok dengan filter...</div>'; return; }
             const whBadge = (m) => m.mapped ? `<span class="bg-amber-50 text-amber-700 border border-amber-200 px-2 py-0.5 rounded text-[10px] font-black">${_invEsc(m.code)}</span>` : '<span class="bg-rose-50 text-rose-500 border border-rose-100 px-2 py-0.5 rounded text-[10px] font-bold">Belum dipetakan</span>';
             if (sel === 'ALL') {
-                const body = list.map((m, i) => {
+                list.forEach((m, i) => { m._rank = i + 1; });
+                const sortedList = mtApplySort(list, 'all', { name: m => m.name, code: m => m.mapped ? m.code : '', jml: m => m.sold, qty: m => m.qty, rev: m => m.rev, sisa: m => m.mapped ? m.sisa : null, str: m => m.strM });
+                const body = sortedList.map((m, i) => {
                     const top = m.prods[0] && m.prods[0].p.qty > 0 ? m.prods[0] : null;
-                    return `<tr class="hover:bg-slate-50 transition-colors"><td class="p-4 text-center font-black text-slate-400">${i + 1}</td>
+                    return `<tr class="hover:bg-slate-50 transition-colors"><td class="p-4 text-center font-black text-slate-400">${m._rank}</td>
                         <td class="p-4"><div class="font-bold text-slate-700 text-xs">${_invEsc(m.name)}</div><div class="text-[9px] text-amber-600 font-extrabold uppercase mt-0.5">${_invEsc(m.type)}</div></td>
                         <td class="p-4 text-center">${whBadge(m)}</td>
                         <td class="p-4 text-right font-bold text-slate-600">${m.sold.toLocaleString('id-ID')}</td>
@@ -3531,12 +3639,14 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
                         <td class="p-4 text-xs text-slate-600 whitespace-normal max-w-[220px]">${top ? `<span class="font-bold">${_invEsc(top.r.nama)}</span> <span class="text-slate-400">(${top.p.qty.toLocaleString('id-ID')} pcs)</span>` : '<span class="text-slate-300">-</span>'}</td>
                         <td class="p-4 text-center"><button onclick="mvPickMitra('${encodeURIComponent(m.key).replace(/'/g, '%27')}')" class="bg-amber-50 hover:bg-amber-100 text-amber-700 text-[10px] font-bold px-2.5 py-1.5 rounded-lg border border-amber-200 transition-colors shadow-sm"><i class="fas fa-eye mr-1"></i>Lihat Produk</button></td></tr>`;
                 }).join('');
-                panel.innerHTML = toolbar + `<div class="overflow-x-auto"><table class="w-full text-left whitespace-nowrap min-w-[1100px]">${head([['Rank', 'text-center'], ['Nama Mitra / City', ''], ['Gudang', 'text-center'], ['Jml Produk', 'text-right'], ['Terjual', 'text-right bg-emerald-50/50 text-emerald-600'], ['Revenue', 'text-right bg-purple-50/50 text-purple-600'], ['Sisa Gudang Mitra', 'text-right bg-amber-50/50 text-amber-600'], ['STR Mitra', 'text-center bg-indigo-50/50 text-indigo-600'], ['Produk Terlaris', ''], ['Aksi', 'text-center']])}<tbody class="text-xs divide-y divide-slate-100">${body}</tbody></table></div>`;
+                panel.innerHTML = toolbar + `<div class="tbl-pan"><table class="w-full text-left whitespace-nowrap min-w-[1100px]">${head([['Rank', 'text-center'], ['Nama Mitra / City', '', 0, 'name', true], ['Gudang', 'text-center', 0, 'code', true], ['Jml Produk', 'text-right', 0, 'jml'], ['Terjual', 'text-right bg-emerald-50/50 text-emerald-600', 0, 'qty'], ['Revenue', 'text-right bg-purple-50/50 text-purple-600', 0, 'rev'], ['Sisa Gudang Mitra', 'text-right bg-amber-50/50 text-amber-600', 0, 'sisa'], ['STR Mitra', 'text-center bg-indigo-50/50 text-indigo-600', 0, 'str'], ['Produk Terlaris', ''], ['Aksi', 'text-center']], 'all')}<tbody class="text-xs divide-y divide-slate-100">${body}</tbody></table></div>`;
             } else {
                 const m = list[0];
-                const body = m.prods.map((x, i) => {
+                m.prods.forEach((x, i) => { x._rank = i + 1; });
+                const sortedProds = mtApplySort(m.prods, 'det', { nama: x => x.r.nama, qty: x => x.p.qty, rev: x => x.p.rev, share: x => x.p.share, sisa: x => x.p.sisa, strp: x => x.p.strP, tot: x => x.r.terjual, sisatot: x => x.r.sisaTotal, strb: x => x.r.strPct });
+                const body = sortedProds.map((x, i) => {
                     const r = x.r, p = x.p, foto = r.foto ? `<img src="${r.foto}" class="w-10 h-10 object-cover rounded-lg shadow-sm border border-slate-200">` : '';
-                    return `<tr class="hover:bg-slate-50 transition-colors"><td class="p-4 text-center font-black text-slate-400">${i + 1}</td>
+                    return `<tr class="hover:bg-slate-50 transition-colors"><td class="p-4 text-center font-black text-slate-400">${x._rank}</td>
                         <td class="p-4"><div class="flex items-center gap-3">${foto}<div><div class="font-bold text-slate-700 text-xs">${_invEsc(r.nama)}</div><div class="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">${_invEsc(r.brand)} - ${_invEsc(r.koleksi)} · ${_invEsc(r.periode)}</div></div></div></td>
                         <td class="p-4 text-right font-black text-emerald-600">${p.qty.toLocaleString('id-ID')} <span class="text-[9px] font-normal text-emerald-400">pcs</span></td>
                         <td class="p-4 text-right font-bold text-purple-600">${formatRupiah(p.rev)}</td>
@@ -3549,7 +3659,7 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
                         <td class="p-4 text-center">${mvStatusBadge(r.status)}</td></tr>`;
                 }).join('');
                 panel.innerHTML = toolbar + `<div class="px-5 py-4 bg-amber-50/60 border-b border-amber-100 flex items-center justify-between gap-3 flex-wrap"><div><div class="text-[10px] font-extrabold text-amber-600 uppercase tracking-wider">${_invEsc(m.type)} · Gudang ${m.mapped ? _invEsc(m.code) : '<span class="text-rose-500">belum dipetakan</span>'}</div><div class="text-base font-black text-slate-800">${_invEsc(m.name)}</div></div><button onclick="mvPickMitra('ALL')" class="bg-white hover:bg-slate-50 text-slate-600 text-[10px] font-bold px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm"><i class="fas fa-arrow-left mr-1"></i>Semua Mitra</button></div>
-                    <div class="overflow-x-auto"><table class="w-full text-left whitespace-nowrap min-w-[1100px]">${head([['No', 'text-center'], ['Produk', ''], ['Terjual Mitra', 'text-right bg-emerald-50/50 text-emerald-600'], ['Revenue Mitra', 'text-right bg-purple-50/50 text-purple-600'], ['% Porsi Mitra', 'text-center'], ['Sisa Gudang Mitra', 'text-right bg-amber-50/50 text-amber-600'], ['STR Mitra', 'text-center bg-indigo-50/50 text-indigo-600'], ['Total Terjual Baju', 'text-right'], ['Sisa Gudang (Total)', 'text-right'], ['STR Baju', 'text-center'], ['Status', 'text-center']])}<tbody class="text-xs divide-y divide-slate-100">${body}</tbody></table></div>`;
+                    <div class="tbl-pan"><table class="w-full text-left whitespace-nowrap min-w-[1100px]">${head([['No', 'text-center'], ['Produk', '', 0, 'nama', true], ['Terjual Mitra', 'text-right bg-emerald-50/50 text-emerald-600', 0, 'qty'], ['Revenue Mitra', 'text-right bg-purple-50/50 text-purple-600', 0, 'rev'], ['% Porsi Mitra', 'text-center', 0, 'share'], ['Sisa Gudang Mitra', 'text-right bg-amber-50/50 text-amber-600', 0, 'sisa'], ['STR Mitra', 'text-center bg-indigo-50/50 text-indigo-600', 0, 'strp'], ['Total Terjual Baju', 'text-right', 0, 'tot'], ['Sisa Gudang (Total)', 'text-right', 0, 'sisatot'], ['STR Baju', 'text-center', 0, 'strb'], ['Status', 'text-center']], 'det')}<tbody class="text-xs divide-y divide-slate-100">${body}</tbody></table></div>`;
             }
         }
 
@@ -3569,6 +3679,7 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
                 tbody.innerHTML = `<tr><td colspan="8" class="p-10 text-center text-slate-400 font-medium italic">Belum ada data di jadwal launching...</td></tr>`; return;
             }
             mvRowsShown = mvApplyFilters(mvBuildRows());
+            mvUpdateSortUi();
             renderMvKpis(mvRowsShown);
             const _sizeMode = (document.getElementById('sizeModeMovement') || {}).value === 'show';
             tbody.innerHTML = mvRowsShown.length ? mvRowsShown.map(r => mvRowHtml(r) + (_sizeMode ? mvSizeRowHtml(r) : '')).join('') : `<tr><td colspan="8" class="p-10 text-center text-slate-400 font-medium italic">Tidak ada produk yang cocok dengan filter...</td></tr>`;
@@ -3905,8 +4016,10 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
             if (cur) cur.removeEventListener('scroll', onElScroll);
             cur = el; if (cur) cur.addEventListener('scroll', onElScroll, { passive: true });
         }
-        function onElScroll() { if (lock || !cur) return; lock = true; track.scrollLeft = cur.scrollLeft; lock = false; }
-        track.addEventListener('scroll', () => { if (lock || !cur) return; lock = true; cur.scrollLeft = track.scrollLeft; lock = false; }, { passive: true });
+        // sinkronisasi satu arah per event + toleransi 2px (versi lama saling menimpa sehingga tabel 'mental')
+        const ratio = () => { const m1 = Math.max(cur.scrollWidth - cur.clientWidth, 1), m2 = Math.max(track.scrollWidth - track.clientWidth, 1); return m2 / m1; };
+        function onElScroll() { if (!cur) return; const t = cur.scrollLeft * ratio(); if (Math.abs(track.scrollLeft - t) > 2) track.scrollLeft = t; }
+        track.addEventListener('scroll', () => { if (!cur) return; const t = track.scrollLeft / ratio(); if (Math.abs(cur.scrollLeft - t) > 2) cur.scrollLeft = t; }, { passive: true });
         document.getElementById('hScrollL').onclick = () => { if (cur) cur.scrollBy({ left: -320, behavior: 'smooth' }); };
         document.getElementById('hScrollR').onclick = () => { if (cur) cur.scrollBy({ left: 320, behavior: 'smooth' }); };
         function update() {
@@ -3927,7 +4040,7 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
             bar.style.left = left + 'px'; bar.style.width = Math.max(right - left, 120) + 'px'; bar.style.display = 'flex';
             setCur(pick.el);
             spacer.style.width = Math.round(pick.el.scrollWidth * (track.clientWidth / Math.max(pick.el.clientWidth, 1))) + 'px';
-            lock = true; track.scrollLeft = pick.el.scrollLeft * (track.scrollWidth - track.clientWidth) / Math.max(pick.el.scrollWidth - pick.el.clientWidth, 1); lock = false;
+            const want = pick.el.scrollLeft * (track.scrollWidth - track.clientWidth) / Math.max(pick.el.scrollWidth - pick.el.clientWidth, 1); if (Math.abs(track.scrollLeft - want) > 2) track.scrollLeft = want;
         }
         const sched = () => { if (!raf) raf = requestAnimationFrame(update); };
         document.addEventListener('scroll', sched, true); window.addEventListener('resize', sched);
@@ -3944,7 +4057,7 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
         document.addEventListener('mousemove', (e) => {
             if (!drag) return; const dx = e.clientX - drag.x;
             if (!drag.moved && Math.abs(dx) > 5) { drag.moved = true; document.body.style.userSelect = 'none'; drag.el.style.cursor = 'grabbing'; }
-            if (drag.moved) drag.el.scrollLeft = drag.left - dx;
+            if (drag.moved) { drag.el.style.scrollBehavior = 'auto'; drag.el.scrollLeft = drag.left - dx; }
         });
         document.addEventListener('mouseup', () => {
             if (!drag) return;
@@ -3952,6 +4065,48 @@ let uiK = `<span class="text-rose-400 font-bold uppercase text-[9px] bg-rose-50 
             drag.el.style.cursor = ''; document.body.style.userSelect = ''; drag = null;
         });
         sched();
+    })();
+    </script>
+    <script>
+    // Geser tabel (Jadwal Launching, Pergerakan Barang, Per Mitra): bar geser di ATAS tabel (tidak perlu scroll ke bawah), tombol < >, tarik tabel dengan mouse, Shift+roda, header tetap terlihat.
+    (function () {
+        function setup(c) {
+            if (c.dataset.pan) return; c.dataset.pan = '1';
+            const bar = document.createElement('div'); bar.className = 'pan-bar';
+            bar.innerHTML = '<span class="pan-hint"><i class="fas fa-arrows-alt-h" style="color:#818cf8;margin-right:4px"></i>Geser tabel</span><button type="button" class="pan-btn" data-d="-1" title="Geser ke kiri">&#8249;</button><div class="pan-top"><div class="pan-spacer"></div></div><button type="button" class="pan-btn" data-d="1" title="Geser ke kanan">&#8250;</button>';
+            c.parentNode.insertBefore(bar, c);
+            const top = bar.querySelector('.pan-top'), sp = bar.querySelector('.pan-spacer');
+            const fit = () => {
+                const wide = c.scrollWidth - c.clientWidth > 4;
+                bar.classList.toggle('on', wide); c.classList.toggle('h-pan-on', wide);
+                sp.style.width = c.scrollWidth + 'px'; top.style.width = ''; 
+            };
+            top.addEventListener('scroll', () => { if (Math.abs(c.scrollLeft - top.scrollLeft) > 1) c.scrollLeft = top.scrollLeft; }, { passive: true });
+            c.addEventListener('scroll', () => { if (Math.abs(top.scrollLeft - c.scrollLeft) > 1) top.scrollLeft = c.scrollLeft; }, { passive: true });
+            bar.querySelectorAll('.pan-btn').forEach(b => b.addEventListener('click', () => c.scrollBy({ left: 320 * +b.dataset.d, behavior: 'smooth' })));
+            // tarik dengan mouse (geser ke segala arah)
+            let d = null;
+            c.addEventListener('mousedown', (e) => {
+                if (e.button !== 0 || e.target.closest('input,select,textarea,button,a,label,img')) return;
+                d = { x: e.clientX, y: e.clientY, l: c.scrollLeft, t: c.scrollTop, moved: false };
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!d) return; const dx = e.clientX - d.x, dy = e.clientY - d.y;
+                if (!d.moved && Math.abs(dx) + Math.abs(dy) > 6) { d.moved = true; c.classList.add('h-pan-drag'); }
+                if (d.moved) { c.scrollLeft = d.l - dx; c.scrollTop = d.t - dy; }
+            });
+            window.addEventListener('mouseup', () => {
+                if (!d) return; const was = d.moved; d = null; c.classList.remove('h-pan-drag');
+                if (was) { const stop = (ev) => { ev.stopPropagation(); ev.preventDefault(); }; c.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => c.removeEventListener('click', stop, true), 0); }
+            });
+            // Shift + roda mouse = geser samping
+            c.addEventListener('wheel', (e) => { if (e.shiftKey && Math.abs(e.deltaY) > 0 && c.scrollWidth > c.clientWidth) { c.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+            if (window.ResizeObserver) { const ro = new ResizeObserver(fit); ro.observe(c); const t = c.querySelector('table'); if (t) ro.observe(t); }
+            fit(); const iv = setInterval(() => { if (!c.isConnected) { clearInterval(iv); return; } fit(); }, 1500);
+        }
+        const scan = () => document.querySelectorAll('.tbl-pan:not([data-pan])').forEach(setup);
+        new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
+        scan();
     })();
     </script>
 </body>
