@@ -365,9 +365,9 @@
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6 animate-enter delay-300">
-                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-l-4 border-l-green-500 hover-card"><span class="text-green-600 font-bold text-xs uppercase block mb-2">New Items</span><h4 class="text-3xl font-bold text-slate-800 mb-1" id="invNew">0</h4><p class="text-sm font-bold text-green-700 pt-2 border-t mt-2" id="valNew">Rp 0</p></div>
-                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-l-4 border-l-orange-500 hover-card"><span class="text-orange-600 font-bold text-xs uppercase block mb-2">Slow Moving</span><h4 class="text-3xl font-bold text-slate-800 mb-1" id="invSlow">0</h4><p class="text-sm font-bold text-orange-700 pt-2 border-t mt-2" id="valSlow">Rp 0</p></div>
-                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-l-4 border-l-red-500 hover-card"><span class="text-red-600 font-bold text-xs uppercase block mb-2">Aging Items</span><h4 class="text-3xl font-bold text-slate-800 mb-1" id="invAging">0</h4><p class="text-sm font-bold text-red-700 pt-2 border-t mt-2" id="valAging">Rp 0</p></div>
+                    <div role="button" tabindex="0" onclick="openStatCard('NEW')" onkeydown="if(event.key==='Enter')this.click()" class="bg-white rounded-2xl p-6 shadow-sm border border-l-4 border-l-green-500 hover-card cursor-pointer"><span class="text-green-600 font-bold text-xs uppercase block mb-2">New Items</span><h4 class="text-3xl font-bold text-slate-800 mb-1" id="invNew">0</h4><p class="text-sm font-bold text-green-700 pt-2 border-t mt-2" id="valNew">Rp 0</p><p class="text-xs font-semibold text-slate-500 mt-2" id="pctNew">0% dari total stock</p><p class="text-xs font-bold text-indigo-600 mt-2">Klik untuk lihat detail</p></div>
+                    <div role="button" tabindex="0" onclick="openStatCard('SLOW')" onkeydown="if(event.key==='Enter')this.click()" class="bg-white rounded-2xl p-6 shadow-sm border border-l-4 border-l-orange-500 hover-card cursor-pointer"><span class="text-orange-600 font-bold text-xs uppercase block mb-2">Slow Moving</span><h4 class="text-3xl font-bold text-slate-800 mb-1" id="invSlow">0</h4><p class="text-sm font-bold text-orange-700 pt-2 border-t mt-2" id="valSlow">Rp 0</p><p class="text-xs font-semibold text-slate-500 mt-2" id="pctSlow">0% dari total stock</p><p class="text-xs font-bold text-indigo-600 mt-2">Klik untuk lihat detail</p></div>
+                    <div role="button" tabindex="0" onclick="openStatCard('AGING')" onkeydown="if(event.key==='Enter')this.click()" class="bg-white rounded-2xl p-6 shadow-sm border border-l-4 border-l-red-500 hover-card cursor-pointer"><span class="text-red-600 font-bold text-xs uppercase block mb-2">Aging Items</span><h4 class="text-3xl font-bold text-slate-800 mb-1" id="invAging">0</h4><p class="text-sm font-bold text-red-700 pt-2 border-t mt-2" id="valAging">Rp 0</p><p class="text-xs font-semibold text-slate-500 mt-2" id="pctAging">0% dari total stock</p><p class="text-xs font-bold text-indigo-600 mt-2">Klik untuk lihat detail</p></div>
                 </div>
 
                 <div id="invOldSection" class="hidden bg-white rounded-2xl shadow-sm border border-slate-100 mb-8 overflow-hidden animate-enter delay-300">
@@ -2398,6 +2398,74 @@
             } catch (e) { console.error('Export inventory error:', e); alert('Gagal membuat file Excel: ' + e.message); }
         }
 
+        // --- DETAIL KARTU NEW / SLOW / AGING ---
+        const _statNames = { NEW: 'New Items', SLOW: 'Slow Moving', AGING: 'Aging Items' };
+        let _statData = null;
+        function _statPct(a, b) { return (b ? a / b * 100 : 0).toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%'; }
+        function _statCompute(type) {
+            const brand = document.getElementById('globalBrandFilter').value, per = document.getElementById('globalPeriodeFilter').value;
+            const all = inventory.filter(d => (brand === 'all' || d.brand === brand) && (per === 'all' || (d.periode || 'Regular') === per));
+            const ref = sysInvFileDate || _invTodayIso(), total = all.reduce((n, d) => n + d.onHand, 0);
+            const rows = all.filter(d => d.status === type && d.onHand !== 0).map(d => ({ ...d, age: d.releaseDate ? _invDaysBetween(ref, d.releaseDate) : null })).sort((a, b) => b.onHand - a.onHand);
+            const map = new Map();
+            rows.forEach(d => {
+                const key = [d.brand, d.cleanName, d.condition || 'Normal'].join('|');
+                if (!map.has(key)) map.set(key, { brand: d.brand, name: d.cleanName, collection: d.collection, condition: d.condition || 'Normal', variants: 0, qty: 0, val: 0 });
+                const p = map.get(key); p.variants++; p.qty += d.onHand; p.val += d.onHand * d.price;
+            });
+            return { type, brand, per, ref, total, rows, products: [...map.values()].sort((a, b) => b.qty - a.qty), qty: rows.reduce((n, d) => n + d.onHand, 0), val: rows.reduce((n, d) => n + d.onHand * d.price, 0) };
+        }
+        function openStatCard(type) {
+            _statData = _statCompute(type);
+            let m = document.getElementById('statModal');
+            if (!m) {
+                m = document.createElement('div'); m.id = 'statModal';
+                m.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:12px';
+                m.onclick = e => { if (e.target === m) m.style.display = 'none'; };
+                m.innerHTML = `<div class="bg-white rounded-2xl w-full max-w-6xl flex flex-col overflow-hidden" style="max-height:90vh">
+                    <div class="p-5 border-b flex flex-wrap items-center gap-3"><div class="mr-auto"><h3 id="statTitle" class="font-bold text-lg text-slate-800"></h3><p id="statSub" class="text-sm text-slate-500"></p></div>
+                    <input id="statSearch" oninput="renderStatRows()" placeholder="Cari nama, kode, koleksi" class="border rounded-lg px-3 py-2 text-sm">
+                    <button id="statDl" onclick="downloadStatExcel()" class="bg-emerald-600 text-white font-bold text-sm rounded-lg px-4 py-2">Download Excel</button>
+                    <button onclick="document.getElementById('statModal').style.display='none'" class="border rounded-lg px-4 py-2 text-sm font-bold text-slate-600">Tutup</button></div>
+                    <div class="overflow-auto"><table class="w-full text-sm text-left whitespace-nowrap"><thead class="bg-slate-100 text-slate-600" style="position:sticky;top:0"><tr>${['No','Brand','Nama Produk','Varian','Kode','Koleksi','Kondisi','Umur (hari)','Qty','Harga','Nilai Stok'].map(h => `<th class="p-3">${h}</th>`).join('')}</tr></thead><tbody id="statBody"></tbody></table></div>
+                    <p id="statNote" class="p-3 text-xs text-slate-500 border-t"></p></div>`;
+                document.body.appendChild(m);
+            }
+            const d = _statData;
+            document.getElementById('statTitle').innerText = `Detail ${_statNames[type]}`;
+            document.getElementById('statSub').innerText = `${d.qty.toLocaleString('id-ID')} pcs (${_statPct(d.qty, d.total)} dari ${d.total.toLocaleString('id-ID')} pcs) · ${formatRupiah(d.val)} · ${d.products.length} produk`;
+            document.getElementById('statSearch').value = ''; renderStatRows(); m.style.display = 'flex';
+        }
+        function renderStatRows() {
+            const q = document.getElementById('statSearch').value.toLowerCase(), esc = v => String(v ?? '-').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+            const list = _statData.rows.filter(d => [d.cleanName, d.code, d.collection, d.variant].join(' ').toLowerCase().includes(q));
+            document.getElementById('statBody').innerHTML = list.slice(0, 500).map((d, i) => `<tr class="border-b hover:bg-slate-50">${[i + 1, d.brand, d.cleanName, d.variant || '-', d.code || '-', d.collection, d.condition || 'Normal', d.age ?? '-', d.onHand.toLocaleString('id-ID'), formatRupiah(d.price), formatRupiah(d.onHand * d.price)].map(v => `<td class="p-3">${esc(v)}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="11" class="p-8 text-center text-slate-400">Tidak ada barang yang cocok.</td></tr>';
+            document.getElementById('statNote').innerText = `Menampilkan ${Math.min(list.length, 500)} dari ${list.length} varian. File Excel berisi semua ${_statData.rows.length} varian di kategori ini.`;
+        }
+        async function downloadStatExcel() {
+            if (typeof ExcelJS === 'undefined') { alert('Library Excel belum termuat. Periksa koneksi internet lalu muat ulang halaman.'); return; }
+            const d = _statData, name = _statNames[d.type];
+            if (!d.rows.length) { alert('Tidak ada data untuk di-download.'); return; }
+            try {
+                const wb = new ExcelJS.Workbook(); wb.creator = 'Aplikasi ZSSHI';
+                const info = [
+                    `Kategori: ${name}   |   Tanggal data: ${_invFmtDate(d.ref)}   |   Brand: ${d.brand === 'all' ? 'Semua' : d.brand}   |   Periode: ${d.per === 'all' ? 'Semua' : d.per}`,
+                    `Total Qty: ${d.qty.toLocaleString('id-ID')} pcs (${_statPct(d.qty, d.total)} dari total stock ${d.total.toLocaleString('id-ID')} pcs)   |   Nilai: ${formatRupiah(d.val)}`,
+                    `Rekomendasi: ${getRecommendationText(d.type)}   |   Umur = tanggal data - release date (kosong jika release date tidak ada)`
+                ];
+                const col = (h, w, t, v) => ({ h, w, t, v });
+                const no = col('No', 6, 'center', (o, i) => i + 1), brand = col('Brand', 14, 'text', o => o.brand);
+                _invAddTableSheet(wb, { name: 'Ringkasan Produk', tableName: 'TblStatProduk', title: `${name} - Ringkasan per Produk`, info, rows: d.products, columns: [no, brand,
+                    col('Nama Produk', 36, 'text', o => o.name), col('Koleksi', 24, 'text', o => o.collection), col('Kondisi', 11, 'center', o => o.condition), col('Jumlah Varian', 15, 'int', o => o.variants),
+                    col('Qty (pcs)', 13, 'int', o => o.qty), col('Nilai Stok (Rp)', 20, 'rp', o => o.val), col('% dari Kategori', 17, 'center', o => _statPct(o.qty, d.qty)), col('% dari Total Stock', 19, 'center', o => _statPct(o.qty, d.total))] });
+                _invAddTableSheet(wb, { name: 'Detail Varian', tableName: 'TblStatVarian', title: `${name} - Detail per Varian`, info, rows: d.rows, columns: [no, brand,
+                    col('Nama Produk', 36, 'text', o => o.cleanName), col('Varian', 16, 'text', o => o.variant || '-'), col('Kode', 16, 'text', o => o.code || '-'), col('Koleksi', 24, 'text', o => o.collection),
+                    col('Periode', 14, 'text', o => o.periode || 'Regular'), col('Kondisi', 11, 'center', o => o.condition || 'Normal'), col('Release Date', 15, 'date', o => o.releaseDate ? _invToDate(o.releaseDate) : null),
+                    col('Umur (Hari)', 13, 'int', o => o.age), col('Qty (pcs)', 12, 'int', o => o.onHand), col('Harga Satuan (Rp)', 20, 'rp', o => o.price), col('Nilai Stok (Rp)', 20, 'rp', o => o.onHand * o.price), col('Rekomendasi', 26, 'text', () => getRecommendationText(d.type))] });
+                await _mvDownload(wb, `${name.replace(/ /g, '_')}_${d.ref}.xlsx`);
+            } catch (e) { console.error(e); alert('Gagal membuat file Excel: ' + e.message); }
+        }
+
         // --- INVENTORY ANALYTICS ---
         function handleInvUpload(input) {
             const file = input.files[0]; if (!file) return; if (!file.name.toLowerCase().endsWith('.csv')) { alert('Format file yang diizinkan hanya .csv !'); input.value = ''; return; }
@@ -2562,6 +2630,7 @@
 
             animateCount('invTotalQty', stats.qty); animateCount('invTotalVal', stats.val, 'Rp'); animateCount('invNew', stats.new.q); animateCount('invSlow', stats.slow.q); animateCount('invAging', stats.aging.q);
             document.getElementById('valNew').innerText = formatRupiah(stats.new.v); document.getElementById('valSlow').innerText = formatRupiah(stats.slow.v); document.getElementById('valAging').innerText = formatRupiah(stats.aging.v);
+            [['New', stats.new], ['Slow', stats.slow], ['Aging', stats.aging]].forEach(([k, x]) => { document.getElementById('pct' + k).innerText = `${_statPct(x.q, stats.qty)} dari total stock (qty) · ${_statPct(x.v, stats.val)} dari total nilai`; });
             renderInvCharts(stats, colStats);
         }
 
